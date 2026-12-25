@@ -348,72 +348,76 @@ function buildGrid() {
 function lerp(a, b, v) { return a + (b - a) * v; }
 function smoothstep(x) { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); }
 
-/* ---- drawBackground: neutral dark, only outer edges tinted ---- */
+/* ---- drawBackground: deep ocean navy — not pitch black ---- */
 function drawBackground() {
-  ctx.fillStyle = '#05080f';
+  // Deep navy base — reads as water/ocean, not void
+  ctx.fillStyle = '#040c1a';
   ctx.fillRect(0, 0, W, H);
-  // Slight blue tint only at far left edge
-  const wg = ctx.createLinearGradient(0, 0, W * 0.14, 0);
-  wg.addColorStop(0, 'rgba(3,18,42,0.70)');
+  // Left edge: brighter ocean blue
+  const wg = ctx.createLinearGradient(0, 0, W * 0.18, 0);
+  wg.addColorStop(0, 'rgba(4,22,55,0.80)');
   wg.addColorStop(1, 'rgba(0,0,0,0)');
   ctx.fillStyle = wg;
-  ctx.fillRect(0, 0, W * 0.14, H);
-  // Slight amber tint only at far right edge
-  const ag = ctx.createLinearGradient(W * 0.86, 0, W, 0);
+  ctx.fillRect(0, 0, W * 0.18, H);
+  // Right edge: dark warm navy (not amber-black)
+  const ag = ctx.createLinearGradient(W * 0.82, 0, W, 0);
   ag.addColorStop(0, 'rgba(0,0,0,0)');
-  ag.addColorStop(1, 'rgba(26,14,3,0.65)');
+  ag.addColorStop(1, 'rgba(18,12,6,0.55)');
   ctx.fillStyle = ag;
-  ctx.fillRect(W * 0.86, 0, W * 0.14, H);
+  ctx.fillRect(W * 0.82, 0, W * 0.18, H);
 }
 
 /* ---- Water side: ambient glows + caustics ---- */
 function drawWaterAmbient(wEnd) {
-  // Large blue glows — stay near left edge only
-  for (let i = 0; i < 6; i++) {
-    const gx = W * 0.06 + Math.sin(t * 0.0038 + i * 1.09) * W * 0.08;
-    const gy = H * 0.5  + Math.cos(t * 0.0031 + i * 0.87) * H * 0.42;
-    const gr = ctx.createRadialGradient(gx, gy, 0, gx, gy, 130 + i * 18);
-    gr.addColorStop(0, 'rgba(8,120,160,0.10)');
+  // Large blue-teal glows — brighter, left half
+  for (let i = 0; i < 7; i++) {
+    const gx = W * 0.08 + Math.sin(t * 0.0038 + i * 1.09) * W * 0.14;
+    const gy = H * 0.5  + Math.cos(t * 0.0031 + i * 0.87) * H * 0.44;
+    const gr = ctx.createRadialGradient(gx, gy, 0, gx, gy, 160 + i * 22);
+    gr.addColorStop(0, 'rgba(10,130,185,0.18)');
+    gr.addColorStop(0.6, 'rgba(5,80,130,0.06)');
     gr.addColorStop(1, 'rgba(0,0,0,0)');
     ctx.fillStyle = gr;
     ctx.beginPath();
-    ctx.arc(gx, gy, 130 + i * 18, 0, Math.PI * 2);
+    ctx.arc(gx, gy, 160 + i * 22, 0, Math.PI * 2);
     ctx.fill();
   }
-  // Caustic flares — only in left 30%
-  for (let i = 0; i < 7; i++) {
-    const lx = W * 0.03 + Math.sin(t * 0.0115 + i * 1.73) * W * 0.16;
-    const ly = H * 0.3  + Math.cos(t * 0.0092 + i * 2.11) * H * 0.42;
-    if (lx > W * 0.32) continue;
-    const radius = 12 + Math.abs(Math.sin(t * 0.022 + i)) * 7;
-    const fade = Math.max(0, 1 - (lx / (W * 0.32)));
+  // Caustic light shafts — underwater light refracting (left 40%)
+  for (let i = 0; i < 9; i++) {
+    const lx = W * 0.04 + Math.sin(t * 0.0115 + i * 1.73) * W * 0.22;
+    const ly = H * 0.25 + Math.cos(t * 0.0092 + i * 2.11) * H * 0.44;
+    if (lx > W * 0.42) continue;
+    const radius = 14 + Math.abs(Math.sin(t * 0.022 + i)) * 9;
+    const fade = Math.max(0, 1 - (lx / (W * 0.42)));
     const lg = ctx.createRadialGradient(lx, ly, 0, lx, ly, radius);
-    lg.addColorStop(0, `rgba(100,210,240,${0.14 * fade})`);
+    lg.addColorStop(0, `rgba(120,225,255,${0.22 * fade})`);
+    lg.addColorStop(0.5, `rgba(60,170,220,${0.08 * fade})`);
     lg.addColorStop(1, 'rgba(0,0,0,0)');
     ctx.fillStyle = lg;
     ctx.beginPath();
-    ctx.arc(lx, ly, radius * 1.4, 0, Math.PI * 2);
+    ctx.arc(lx, ly, radius * 1.6, 0, Math.PI * 2);
     ctx.fill();
   }
   // H₂O watermark
   ctx.font = `300 ${Math.max(10, W * 0.012)}px 'Space Mono', monospace`;
-  ctx.fillStyle = 'rgba(60,180,220,0.11)';
+  ctx.fillStyle = 'rgba(70,195,235,0.14)';
   ctx.textAlign = 'left';
   ctx.fillText('H₂O', W * 0.03, H * 0.07);
 }
 
 /* ---- Circuit side: matching amber ambient glows ---- */
 function drawCircuitAmbient(cStart) {
-  // Amber glows near right edge only
-  for (let i = 0; i < 6; i++) {
-    const gx = W * 0.94 + Math.sin(t * 0.0042 + i * 1.21) * W * 0.05;
-    const gy = H * 0.5  + Math.cos(t * 0.0035 + i * 0.93) * H * 0.42;
-    const gr = ctx.createRadialGradient(gx, gy, 0, gx, gy, 130 + i * 18);
-    gr.addColorStop(0, 'rgba(190,118,15,0.10)');
+  // Gold data-viz glows — right half, warmer + brighter
+  for (let i = 0; i < 7; i++) {
+    const gx = W * 0.86 + Math.sin(t * 0.0042 + i * 1.21) * W * 0.10;
+    const gy = H * 0.5  + Math.cos(t * 0.0035 + i * 0.93) * H * 0.44;
+    const gr = ctx.createRadialGradient(gx, gy, 0, gx, gy, 160 + i * 22);
+    gr.addColorStop(0, 'rgba(220,160,30,0.16)');
+    gr.addColorStop(0.6, 'rgba(170,110,10,0.05)');
     gr.addColorStop(1, 'rgba(0,0,0,0)');
     ctx.fillStyle = gr;
     ctx.beginPath();
-    ctx.arc(gx, gy, 130 + i * 18, 0, Math.PI * 2);
+    ctx.arc(gx, gy, 160 + i * 22, 0, Math.PI * 2);
     ctx.fill();
   }
 }
@@ -424,9 +428,9 @@ function drawCircuitGrid(cStart) {
     const y = row.y;
     // horizontal backbone — fades in from center to right (no seam)
     const lineGrad = ctx.createLinearGradient(W * 0.42, 0, W, 0);
-    lineGrad.addColorStop(0, 'rgba(185,125,22,0)');
-    lineGrad.addColorStop(0.25, 'rgba(185,125,22,0.10)');
-    lineGrad.addColorStop(1, 'rgba(185,125,22,0.22)');
+    lineGrad.addColorStop(0, 'rgba(220,170,45,0)');
+    lineGrad.addColorStop(0.25, 'rgba(220,170,45,0.14)');
+    lineGrad.addColorStop(1, 'rgba(220,170,45,0.30)');
     ctx.beginPath();
     ctx.moveTo(W * 0.42, y);
     ctx.lineTo(W, y);
@@ -441,7 +445,7 @@ function drawCircuitGrid(cStart) {
         ctx.beginPath();
         ctx.moveTo(nx2, y);
         ctx.lineTo(nx2, y + row.rowH);
-        ctx.strokeStyle = 'rgba(185,125,22,0.08)';
+        ctx.strokeStyle = 'rgba(220,170,45,0.11)';
         ctx.lineWidth = 0.6;
         ctx.stroke();
       }
@@ -450,7 +454,7 @@ function drawCircuitGrid(cStart) {
       if (p > 0.35) {
         ctx.beginPath();
         ctx.arc(nx2, y, 1.6, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(215,160,35,${0.28 + p * 0.45})`;
+        ctx.fillStyle = `rgba(255,205,65,${0.35 + p * 0.50})`;
         ctx.fill();
       }
     });
@@ -475,7 +479,7 @@ function drawCircuitGrid(cStart) {
 
   // "DATA" watermark top-right
   ctx.font = `300 ${Math.max(10, W * 0.012)}px 'Space Mono', monospace`;
-  ctx.fillStyle = 'rgba(220,165,40,0.14)';
+  ctx.fillStyle = 'rgba(255,205,70,0.16)';
   ctx.textAlign = 'right';
   ctx.fillText('01 / DATA', W * 0.97, H * 0.07);
 }
@@ -492,7 +496,7 @@ function drawCursorEffect(wEnd, cStart) {
     ctx.beginPath();
     ctx.arc(r.x, r.y, r.r, 0, Math.PI * 2);
     const side = r.x / W;
-    const rc = side < 0.3 ? '70,200,235' : side < 0.7 ? '155,220,110' : '215,165,55';
+    const rc = side < 0.3 ? '55,195,245' : side < 0.7 ? '180,210,245' : '240,190,65';
     ctx.strokeStyle = `rgba(${rc},${r.alpha})`;
     ctx.lineWidth = inZone ? 1.5 : 1.0;
     ctx.stroke();
@@ -510,7 +514,7 @@ function drawCursorEffect(wEnd, cStart) {
       ctx.beginPath();
       ctx.moveTo(mx + Math.cos(ang) * inner, my + Math.sin(ang) * inner);
       ctx.lineTo(mx + Math.cos(ang) * outer, my + Math.sin(ang) * outer);
-      ctx.strokeStyle = `rgba(155,230,120,${0.28 + Math.sin(t * 0.055 + i) * 0.14})`;
+      ctx.strokeStyle = `rgba(200,220,255,${0.28 + Math.sin(t * 0.055 + i) * 0.14})`;
       ctx.lineWidth = 0.9;
       ctx.stroke();
     }
@@ -518,7 +522,7 @@ function drawCursorEffect(wEnd, cStart) {
     const pulse = Math.sin(t * 0.055) * 0.5 + 0.5;
     ctx.beginPath();
     ctx.arc(mx, my, 55 + pulse * 20, 0, Math.PI * 2);
-    ctx.strokeStyle = `rgba(140,220,100,${0.18 + pulse * 0.18})`;
+    ctx.strokeStyle = `rgba(180,210,255,${0.18 + pulse * 0.18})`;
     ctx.lineWidth = 1.2;
     ctx.stroke();
     // Bright core
@@ -600,26 +604,26 @@ function drawParticles(wEnd, cStart) {
     p.y = Math.max(1, Math.min(H - 1, p.y));
     const drawY = p.y + waveY;
 
-    // Color: blue → warm white → amber (avoid green midpoint)
+    // Color: ocean blue → light blue-white → warm gold (no green)
     let r, g, b;
     if (p.x < wEnd) {
-      r = 22; g = 185; b = 225;
+      r = 25; g = 175; b = 245;         // vibrant ocean blue
     } else if (p.x < cStart) {
       const mp = smoothstep((p.x - wEnd) / (cStart - wEnd));
-      // mid = warm champagne (225,210,175) to avoid linear blue+amber = green
+      // mid = pale sky blue (avoid green entirely)
       if (mp < 0.5) {
         const t2 = mp * 2;
-        r = Math.round(lerp(22,  225, t2));
-        g = Math.round(lerp(185, 210, t2));
-        b = Math.round(lerp(225, 175, t2));
+        r = Math.round(lerp(25,  215, t2));
+        g = Math.round(lerp(175, 220, t2));
+        b = Math.round(lerp(245, 240, t2));
       } else {
         const t2 = (mp - 0.5) * 2;
-        r = Math.round(lerp(225, 235, t2));
-        g = Math.round(lerp(210, 150, t2));
-        b = Math.round(lerp(175,  18, t2));
+        r = Math.round(lerp(215, 255, t2));
+        g = Math.round(lerp(220, 195, t2));
+        b = Math.round(lerp(240,  60, t2));
       }
     } else {
-      r = 235; g = 152; b = 20;
+      r = 255; g = 195; b = 55;         // warm data-gold, not dark amber
     }
 
     // Trail on water side
@@ -653,14 +657,14 @@ function drawParticles(wEnd, cStart) {
   });
 }
 
-/* ---- Transition glow ---- */
+/* ---- Transition glow: blue-white → warm gold, NO green ---- */
 function drawTransitionGlow(wEnd, cStart) {
   const tg = ctx.createLinearGradient(wEnd, 0, cStart, 0);
-  tg.addColorStop(0,    'rgba(18,180,205,0)');
-  tg.addColorStop(0.25, 'rgba(35,210,185,0.055)');
-  tg.addColorStop(0.5,  'rgba(130,205,80,0.075)');
-  tg.addColorStop(0.75, 'rgba(225,165,38,0.055)');
-  tg.addColorStop(1,    'rgba(205,125,18,0)');
+  tg.addColorStop(0,    'rgba(28,180,235,0)');
+  tg.addColorStop(0.25, 'rgba(80,195,240,0.04)');
+  tg.addColorStop(0.5,  'rgba(210,225,245,0.05)'); // blue-white midpoint — not green
+  tg.addColorStop(0.75, 'rgba(240,195,70,0.04)');
+  tg.addColorStop(1,    'rgba(220,165,38,0)');
   ctx.fillStyle = tg;
   ctx.fillRect(wEnd, 0, cStart - wEnd, H);
 }

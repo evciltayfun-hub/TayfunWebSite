@@ -3,13 +3,13 @@
    Visual identity: warm amber / brass — not AI
    ============================================================ */
 :root {
-  --bg:       #0c0908;
-  --amber:    #c8976e;
-  --copper:   #d4875a;
-  --text:     #e8d5b5;
-  --text-dim: #7a6245;
-  --border:   rgba(200,151,110,.14);
-  --panel-bg: rgba(14,10,7,.97);
+  --bg:       #040c1a;
+  --amber:    #e8b050;
+  --copper:   #d49540;
+  --text:     #e8dcc8;
+  --text-dim: #8a7855;
+  --border:   rgba(230,175,70,.15);
+  --panel-bg: rgba(6,12,24,.97);
 }
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
