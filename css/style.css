@@ -61,39 +61,50 @@ body::before {
 
 /* ---- Nodes ---- */
 @keyframes node-pulse {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(200,151,110,0.5); }
-  60%       { box-shadow: 0 0 0 7px rgba(200,151,110,0); }
+  0%, 100% { box-shadow: 0 0 0 0 rgba(200,151,110,0.6), inset 0 0 0 0 rgba(200,151,110,0); }
+  50%       { box-shadow: 0 0 0 9px rgba(200,151,110,0), inset 0 0 0 4px rgba(200,151,110,0.15); }
 }
 .node {
   position: fixed; transform: translate(-50%,-50%);
   z-index: 20; cursor: none;
-  display: flex; align-items: center; gap: .7rem;
+  display: flex; align-items: center; gap: .65rem;
   pointer-events: auto;
-  padding: 10px 14px;
-  margin: -10px -14px;
+  padding: 14px 16px;
+  margin: -14px -16px;
+  -webkit-tap-highlight-color: transparent;
 }
 .node-dot {
-  width: 20px; height: 20px; border-radius: 50%;
-  border: 2px solid var(--amber);
-  background: rgba(200,151,110,.12); flex-shrink: 0;
-  transition: background .3s, box-shadow .3s, transform .3s;
-  animation: node-pulse 3s ease-in-out infinite;
+  width: 22px; height: 22px; border-radius: 50%; flex-shrink: 0;
+  border: 2px solid rgba(200,151,110,0.80);
+  background: rgba(200,151,110,.18);
+  box-shadow: 0 0 6px rgba(200,151,110,0.25);
+  transition: background .3s, box-shadow .3s, transform .3s, border-color .3s;
+  animation: node-pulse 2.8s ease-in-out infinite;
 }
 .node:hover .node-dot, .node.active .node-dot {
   background: var(--amber);
-  transform: scale(1.35);
-  box-shadow: 0 0 14px var(--amber), 0 0 28px rgba(200,151,110,.4);
+  border-color: var(--amber);
+  transform: scale(1.4);
+  box-shadow: 0 0 16px var(--amber), 0 0 30px rgba(200,151,110,.4);
   animation: none;
 }
 .node-label {
   font-family: 'Space Mono', monospace;
-  font-size: .68rem; letter-spacing: .14em;
-  text-transform: uppercase; color: var(--text-dim);
-  white-space: nowrap; transition: color .25s, opacity .25s;
-  opacity: 0.75;
+  font-size: .70rem; letter-spacing: .12em;
+  text-transform: uppercase;
+  color: rgba(232,213,181,0.90);
+  white-space: nowrap;
+  transition: color .25s;
+  /* Legible pill background */
+  background: rgba(5,10,18,0.55);
+  padding: .22rem .55rem;
+  border-radius: 2px;
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
 }
 .node:hover .node-label, .node.active .node-label {
-  color: var(--amber); opacity: 1;
+  color: var(--amber);
+  background: rgba(5,10,18,0.75);
 }
 .node.flip { flex-direction: row-reverse; }
 
@@ -312,5 +323,14 @@ body::before {
 @media (max-width: 600px) {
   .name-main { font-size: 1.4rem; }
   .hint { display: none; }
-  .node-label { display: none; }
+  /* Keep labels visible on mobile but compact */
+  .node-label {
+    font-size: .60rem;
+    letter-spacing: .08em;
+    padding: .18rem .42rem;
+    opacity: 1;
+  }
+  .node-dot {
+    width: 18px; height: 18px;
+  }
 }

@@ -297,9 +297,9 @@ let W, H;
 let mouseNX = 0.5; // normalized mouse X, shifts transition zone
 let t = 0;
 
-// Transition zone — wide for smooth morphing (shifts with mouse)
-const BASE_WATER_END    = 0.30;
-const BASE_CIRCUIT_START = 0.70;
+// Very wide transition zone — morph occupies most of the screen
+const BASE_WATER_END    = 0.18;
+const BASE_CIRCUIT_START = 0.82;
 
 /* --- Particles --- */
 const NUM_PARTICLES = 520;
@@ -348,70 +348,89 @@ function buildGrid() {
 function lerp(a, b, v) { return a + (b - a) * v; }
 function smoothstep(x) { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); }
 
-/* ---- drawBackground: side-tinted for distinction ---- */
+/* ---- drawBackground: neutral dark, only outer edges tinted ---- */
 function drawBackground() {
-  ctx.fillStyle = '#050a12';
+  ctx.fillStyle = '#05080f';
   ctx.fillRect(0, 0, W, H);
-
-  // Blue vignette on water side
-  const wg = ctx.createLinearGradient(0, 0, W * 0.38, 0);
-  wg.addColorStop(0, 'rgba(4,25,52,0.72)');
-  wg.addColorStop(1, 'rgba(5,10,18,0)');
+  // Slight blue tint only at far left edge
+  const wg = ctx.createLinearGradient(0, 0, W * 0.14, 0);
+  wg.addColorStop(0, 'rgba(3,18,42,0.70)');
+  wg.addColorStop(1, 'rgba(0,0,0,0)');
   ctx.fillStyle = wg;
-  ctx.fillRect(0, 0, W * 0.38, H);
-
-  // Amber vignette on circuit side
-  const ag = ctx.createLinearGradient(W * 0.62, 0, W, 0);
-  ag.addColorStop(0, 'rgba(5,10,18,0)');
-  ag.addColorStop(1, 'rgba(40,20,5,0.68)');
+  ctx.fillRect(0, 0, W * 0.14, H);
+  // Slight amber tint only at far right edge
+  const ag = ctx.createLinearGradient(W * 0.86, 0, W, 0);
+  ag.addColorStop(0, 'rgba(0,0,0,0)');
+  ag.addColorStop(1, 'rgba(26,14,3,0.65)');
   ctx.fillStyle = ag;
-  ctx.fillRect(W * 0.62, 0, W * 0.38, H);
+  ctx.fillRect(W * 0.86, 0, W * 0.14, H);
 }
 
 /* ---- Water side: ambient glows + caustics ---- */
 function drawWaterAmbient(wEnd) {
-  for (let i = 0; i < 8; i++) {
-    const gx = W * 0.10 + Math.sin(t * 0.0038 + i * 1.09) * W * 0.18;
+  // Large blue glows — stay near left edge only
+  for (let i = 0; i < 6; i++) {
+    const gx = W * 0.06 + Math.sin(t * 0.0038 + i * 1.09) * W * 0.08;
     const gy = H * 0.5  + Math.cos(t * 0.0031 + i * 0.87) * H * 0.42;
-    const gr = ctx.createRadialGradient(gx, gy, 0, gx, gy, 180 + i * 22);
-    gr.addColorStop(0, 'rgba(10,145,185,0.18)');
+    const gr = ctx.createRadialGradient(gx, gy, 0, gx, gy, 130 + i * 18);
+    gr.addColorStop(0, 'rgba(8,120,160,0.10)');
     gr.addColorStop(1, 'rgba(0,0,0,0)');
     ctx.fillStyle = gr;
-    ctx.fillRect(0, 0, Math.min(gx + 280, wEnd + 120), H);
+    ctx.beginPath();
+    ctx.arc(gx, gy, 130 + i * 18, 0, Math.PI * 2);
+    ctx.fill();
   }
-  // Caustic flares — no hard clip, fade naturally
-  for (let i = 0; i < 11; i++) {
-    const lx = W * 0.05 + Math.sin(t * 0.0115 + i * 1.73) * W * 0.28;
+  // Caustic flares — only in left 30%
+  for (let i = 0; i < 7; i++) {
+    const lx = W * 0.03 + Math.sin(t * 0.0115 + i * 1.73) * W * 0.16;
     const ly = H * 0.3  + Math.cos(t * 0.0092 + i * 2.11) * H * 0.42;
-    const radius = 16 + Math.abs(Math.sin(t * 0.022 + i)) * 10;
-    const fade = Math.max(0, 1 - lx / (wEnd + 80));
-    if (fade < 0.05) continue;
+    if (lx > W * 0.32) continue;
+    const radius = 12 + Math.abs(Math.sin(t * 0.022 + i)) * 7;
+    const fade = Math.max(0, 1 - (lx / (W * 0.32)));
     const lg = ctx.createRadialGradient(lx, ly, 0, lx, ly, radius);
-    lg.addColorStop(0, `rgba(130,235,255,${0.22 * fade})`);
-    lg.addColorStop(0.4, `rgba(60,185,220,${0.07 * fade})`);
+    lg.addColorStop(0, `rgba(100,210,240,${0.14 * fade})`);
     lg.addColorStop(1, 'rgba(0,0,0,0)');
     ctx.fillStyle = lg;
     ctx.beginPath();
-    ctx.arc(lx, ly, radius * 1.6, 0, Math.PI * 2);
+    ctx.arc(lx, ly, radius * 1.4, 0, Math.PI * 2);
     ctx.fill();
   }
-
-  // Subtle "H₂O" watermark top-left
+  // H₂O watermark
   ctx.font = `300 ${Math.max(10, W * 0.012)}px 'Space Mono', monospace`;
-  ctx.fillStyle = 'rgba(60,180,220,0.14)';
+  ctx.fillStyle = 'rgba(60,180,220,0.11)';
   ctx.textAlign = 'left';
   ctx.fillText('H₂O', W * 0.03, H * 0.07);
+}
+
+/* ---- Circuit side: matching amber ambient glows ---- */
+function drawCircuitAmbient(cStart) {
+  // Amber glows near right edge only
+  for (let i = 0; i < 6; i++) {
+    const gx = W * 0.94 + Math.sin(t * 0.0042 + i * 1.21) * W * 0.05;
+    const gy = H * 0.5  + Math.cos(t * 0.0035 + i * 0.93) * H * 0.42;
+    const gr = ctx.createRadialGradient(gx, gy, 0, gx, gy, 130 + i * 18);
+    gr.addColorStop(0, 'rgba(190,118,15,0.10)');
+    gr.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = gr;
+    ctx.beginPath();
+    ctx.arc(gx, gy, 130 + i * 18, 0, Math.PI * 2);
+    ctx.fill();
+  }
 }
 
 /* ---- Circuit side: grid + signals ---- */
 function drawCircuitGrid(cStart) {
   gridRows.forEach((row, ri) => {
     const y = row.y;
-    // horizontal backbone
+    // horizontal backbone — fades in from center to right (no seam)
+    const lineGrad = ctx.createLinearGradient(W * 0.42, 0, W, 0);
+    lineGrad.addColorStop(0, 'rgba(185,125,22,0)');
+    lineGrad.addColorStop(0.25, 'rgba(185,125,22,0.10)');
+    lineGrad.addColorStop(1, 'rgba(185,125,22,0.22)');
     ctx.beginPath();
-    ctx.moveTo(cStart, y);
+    ctx.moveTo(W * 0.42, y);
     ctx.lineTo(W, y);
-    ctx.strokeStyle = 'rgba(185,125,22,0.16)';
+    ctx.strokeStyle = lineGrad;
     ctx.lineWidth = 0.8;
     ctx.stroke();
 
@@ -743,6 +762,7 @@ function render() {
 
   drawBackground();
   drawWaterAmbient(wEnd);
+  drawCircuitAmbient(cStart);
   drawCircuitGrid(cStart);
   drawParticles(wEnd, cStart);
   drawTransitionGlow(wEnd, cStart);
