@@ -1136,6 +1136,30 @@ footer {
 }
 
 /* ============================================================
+   TEXT REVEAL ANIMATION
+   Text slides up from behind a horizontal mask line
+   ============================================================ */
+.text-reveal {
+  overflow: hidden;
+}
+.text-reveal .tr-inner {
+  display: block;
+  transform: translateY(110%);
+  transition: transform 1s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.text-reveal.tr-visible .tr-inner {
+  transform: translateY(0);
+}
+
+/* ============================================================
+   PARALLAX HINTS
+   ============================================================ */
+.hero-bg-number,
+.beyond-card-img img {
+  will-change: transform;
+}
+
+/* ============================================================
    RESPONSIVE
    ============================================================ */
 @media (max-width: 900px) {

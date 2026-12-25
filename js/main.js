@@ -98,6 +98,53 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
   /* ----------------------------------------------------------
+     TEXT REVEAL
+     Wraps heading content in .tr-inner and slides it up into view
+  ---------------------------------------------------------- */
+  document.querySelectorAll('.text-reveal').forEach(el => {
+    el.innerHTML = `<span class="tr-inner">${el.innerHTML}</span>`;
+  });
+
+  const textRevealObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('tr-visible');
+        textRevealObserver.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.15 });
+
+  document.querySelectorAll('.text-reveal').forEach(el => textRevealObserver.observe(el));
+
+
+  /* ----------------------------------------------------------
+     PARALLAX
+     hero background number drifts at 0.25× scroll speed;
+     beyond card images shift within their overflow:hidden container
+  ---------------------------------------------------------- */
+  const heroBgNum = document.querySelector('.hero-bg-number');
+  const parallaxImgs = document.querySelectorAll('.beyond-card-img img');
+
+  function updateParallax() {
+    const scrollY = window.scrollY;
+
+    if (heroBgNum) {
+      heroBgNum.style.transform = `translateY(${scrollY * 0.25}px)`;
+    }
+
+    parallaxImgs.forEach(img => {
+      const container = img.closest('.beyond-card-img');
+      const rect = container.getBoundingClientRect();
+      const relY = (rect.top + rect.height / 2 - window.innerHeight / 2) * 0.12;
+      img.style.transform = `translateY(${relY}px) scale(1.15)`;
+    });
+  }
+
+  window.addEventListener('scroll', updateParallax, { passive: true });
+  updateParallax();
+
+
+  /* ----------------------------------------------------------
      SMOOTH hover effect on project cards
      Subtle parallax tilt on mouse move
   ---------------------------------------------------------- */
