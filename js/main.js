@@ -346,44 +346,61 @@ function buildGrid() {
 }
 
 function lerp(a, b, v) { return a + (b - a) * v; }
+function smoothstep(x) { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); }
 
-/* ---- drawBackground ---- */
+/* ---- drawBackground: side-tinted for distinction ---- */
 function drawBackground() {
   ctx.fillStyle = '#050a12';
   ctx.fillRect(0, 0, W, H);
+
+  // Blue vignette on water side
+  const wg = ctx.createLinearGradient(0, 0, W * 0.38, 0);
+  wg.addColorStop(0, 'rgba(4,25,52,0.72)');
+  wg.addColorStop(1, 'rgba(5,10,18,0)');
+  ctx.fillStyle = wg;
+  ctx.fillRect(0, 0, W * 0.38, H);
+
+  // Amber vignette on circuit side
+  const ag = ctx.createLinearGradient(W * 0.62, 0, W, 0);
+  ag.addColorStop(0, 'rgba(5,10,18,0)');
+  ag.addColorStop(1, 'rgba(40,20,5,0.68)');
+  ctx.fillStyle = ag;
+  ctx.fillRect(W * 0.62, 0, W * 0.38, H);
 }
 
 /* ---- Water side: ambient glows + caustics ---- */
 function drawWaterAmbient(wEnd) {
-  for (let i = 0; i < 7; i++) {
-    const gx = W * 0.14 + Math.sin(t * 0.0038 + i * 1.09) * W * 0.16;
-    const gy = H * 0.5  + Math.cos(t * 0.0031 + i * 0.87) * H * 0.38;
-    const gr = ctx.createRadialGradient(gx, gy, 0, gx, gy, 160 + i * 25);
-    gr.addColorStop(0, 'rgba(10,130,165,0.13)');
+  for (let i = 0; i < 8; i++) {
+    const gx = W * 0.10 + Math.sin(t * 0.0038 + i * 1.09) * W * 0.18;
+    const gy = H * 0.5  + Math.cos(t * 0.0031 + i * 0.87) * H * 0.42;
+    const gr = ctx.createRadialGradient(gx, gy, 0, gx, gy, 180 + i * 22);
+    gr.addColorStop(0, 'rgba(10,145,185,0.18)');
     gr.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(0, 0, wEnd + 80, H);
-    ctx.clip();
     ctx.fillStyle = gr;
-    ctx.fillRect(0, 0, wEnd + 80, H);
-    ctx.restore();
+    ctx.fillRect(0, 0, Math.min(gx + 280, wEnd + 120), H);
   }
-  // Caustic flares
+  // Caustic flares — no hard clip, fade naturally
   for (let i = 0; i < 11; i++) {
-    const lx = W * 0.06 + Math.sin(t * 0.0115 + i * 1.73) * W * 0.30;
+    const lx = W * 0.05 + Math.sin(t * 0.0115 + i * 1.73) * W * 0.28;
     const ly = H * 0.3  + Math.cos(t * 0.0092 + i * 2.11) * H * 0.42;
-    if (lx > wEnd + 55) continue;
-    const r = 16 + Math.abs(Math.sin(t * 0.022 + i)) * 10;
-    const lg = ctx.createRadialGradient(lx, ly, 0, lx, ly, r);
-    lg.addColorStop(0, 'rgba(130,235,250,0.20)');
-    lg.addColorStop(0.4, 'rgba(60,185,220,0.07)');
+    const radius = 16 + Math.abs(Math.sin(t * 0.022 + i)) * 10;
+    const fade = Math.max(0, 1 - lx / (wEnd + 80));
+    if (fade < 0.05) continue;
+    const lg = ctx.createRadialGradient(lx, ly, 0, lx, ly, radius);
+    lg.addColorStop(0, `rgba(130,235,255,${0.22 * fade})`);
+    lg.addColorStop(0.4, `rgba(60,185,220,${0.07 * fade})`);
     lg.addColorStop(1, 'rgba(0,0,0,0)');
     ctx.fillStyle = lg;
     ctx.beginPath();
-    ctx.arc(lx, ly, r * 1.6, 0, Math.PI * 2);
+    ctx.arc(lx, ly, radius * 1.6, 0, Math.PI * 2);
     ctx.fill();
   }
+
+  // Subtle "H₂O" watermark top-left
+  ctx.font = `300 ${Math.max(10, W * 0.012)}px 'Space Mono', monospace`;
+  ctx.fillStyle = 'rgba(60,180,220,0.14)';
+  ctx.textAlign = 'left';
+  ctx.fillText('H₂O', W * 0.03, H * 0.07);
 }
 
 /* ---- Circuit side: grid + signals ---- */
@@ -420,22 +437,28 @@ function drawCircuitGrid(cStart) {
     });
   });
 
-  // Signal pulses
+  // Signal pulses — brighter
   signals.forEach(sig => {
     sig.progress += sig.spd;
     if (sig.progress > 1) sig.progress = 0;
     const row = gridRows[sig.row % gridRows.length];
     if (!row) return;
     const sx = cStart + sig.progress * (W - cStart) * 0.92;
-    const sg = ctx.createRadialGradient(sx, row.y, 0, sx, row.y, 12);
-    sg.addColorStop(0, 'rgba(255,215,75,0.95)');
-    sg.addColorStop(0.4, 'rgba(225,160,28,0.4)');
+    const sg = ctx.createRadialGradient(sx, row.y, 0, sx, row.y, 14);
+    sg.addColorStop(0, 'rgba(255,225,100,1.0)');
+    sg.addColorStop(0.35, 'rgba(240,170,32,0.55)');
     sg.addColorStop(1, 'rgba(180,100,0,0)');
     ctx.fillStyle = sg;
     ctx.beginPath();
-    ctx.arc(sx, row.y, 12, 0, Math.PI * 2);
+    ctx.arc(sx, row.y, 14, 0, Math.PI * 2);
     ctx.fill();
   });
+
+  // "DATA" watermark top-right
+  ctx.font = `300 ${Math.max(10, W * 0.012)}px 'Space Mono', monospace`;
+  ctx.fillStyle = 'rgba(220,165,40,0.14)';
+  ctx.textAlign = 'right';
+  ctx.fillText('01 / DATA', W * 0.97, H * 0.07);
 }
 
 /* ---- Cursor glow + ripples ---- */
@@ -529,10 +552,10 @@ function drawParticles(wEnd, cStart) {
       const rdx = p.x - mx, rdy = p.y - my;
       const rd2 = rdx * rdx + rdy * rdy;
       if (mx > wEnd && mx < cStart) {
-        // ATTRACT in zone — particles swarm toward cursor
-        if (rd2 < 25600 && rd2 > 400) { // 160px
+        // ATTRACT in zone — strong swarm toward cursor
+        if (rd2 < 40000 && rd2 > 100) { // 200px
           const rd = Math.sqrt(rd2);
-          const force = (160 - rd) / 160 * 1.8;
+          const force = (200 - rd) / 200 * 3.2;
           p.x -= (rdx / rd) * force;
           p.y -= (rdy / rd) * force;
         }
@@ -558,17 +581,26 @@ function drawParticles(wEnd, cStart) {
     p.y = Math.max(1, Math.min(H - 1, p.y));
     const drawY = p.y + waveY;
 
-    // Color: aqua → amber
+    // Color: blue → warm white → amber (avoid green midpoint)
     let r, g, b;
     if (p.x < wEnd) {
-      r = 22; g = 180; b = 220;
+      r = 22; g = 185; b = 225;
     } else if (p.x < cStart) {
-      const mp = (p.x - wEnd) / (cStart - wEnd);
-      r = Math.round(lerp(22, 230, mp));
-      g = Math.round(lerp(180, 148, mp));
-      b = Math.round(lerp(220, 18, mp));
+      const mp = smoothstep((p.x - wEnd) / (cStart - wEnd));
+      // mid = warm champagne (225,210,175) to avoid linear blue+amber = green
+      if (mp < 0.5) {
+        const t2 = mp * 2;
+        r = Math.round(lerp(22,  225, t2));
+        g = Math.round(lerp(185, 210, t2));
+        b = Math.round(lerp(225, 175, t2));
+      } else {
+        const t2 = (mp - 0.5) * 2;
+        r = Math.round(lerp(225, 235, t2));
+        g = Math.round(lerp(210, 150, t2));
+        b = Math.round(lerp(175,  18, t2));
+      }
     } else {
-      r = 230; g = 150; b = 20;
+      r = 235; g = 152; b = 20;
     }
 
     // Trail on water side
@@ -614,35 +646,49 @@ function drawTransitionGlow(wEnd, cStart) {
   ctx.fillRect(wEnd, 0, cStart - wEnd, H);
 }
 
-/* ---- Name at true screen center ---- */
+/* ---- Name at true screen center — stacked layout ---- */
 function drawName(wEnd, cStart) {
   const nx = W / 2;
   const ny = H / 2;
-  const fsize = Math.max(44, Math.min(W * 0.075, 100));
+  // Scale to width for mobile safety
+  const fsize = Math.max(28, Math.min(W * 0.080, 92));
+  const lineH = fsize * 1.08;
 
-  // Soft halo behind name
-  const halo = ctx.createRadialGradient(nx, ny - fsize * 0.3, 0, nx, ny, fsize * 2.2);
-  halo.addColorStop(0, 'rgba(5,10,18,0.55)');
+  // Soft halo behind name block
+  const halo = ctx.createRadialGradient(nx, ny, 0, nx, ny, fsize * 2.6);
+  halo.addColorStop(0, 'rgba(5,10,18,0.60)');
+  halo.addColorStop(0.5, 'rgba(5,10,18,0.25)');
   halo.addColorStop(1, 'rgba(5,10,18,0)');
   ctx.fillStyle = halo;
-  ctx.fillRect(nx - fsize * 2.5, ny - fsize * 1.6, fsize * 5, fsize * 3.2);
+  ctx.beginPath();
+  ctx.arc(nx, ny, fsize * 2.6, 0, Math.PI * 2);
+  ctx.fill();
 
-  // TAYFUN right-aligned to center, Evcil left-aligned from center
-  ctx.textAlign = 'right';
-  ctx.font = `600 ${fsize}px 'Cormorant Garamond', serif`;
-  ctx.fillStyle = 'rgba(255,255,255,0.96)';
-  ctx.fillText('TAYFUN', nx - fsize * 0.08, ny - fsize * 0.04);
-
-  ctx.textAlign = 'left';
-  ctx.font = `300 italic ${fsize * 1.08}px 'Cormorant Garamond', serif`;
-  ctx.fillStyle = 'rgba(220,185,100,0.95)';
-  ctx.fillText(' Evcil', nx - fsize * 0.08, ny - fsize * 0.04);
-
-  // Subtitle centered
   ctx.textAlign = 'center';
-  ctx.font = `400 ${Math.max(9, fsize * 0.22)}px 'Space Mono', monospace`;
-  ctx.fillStyle = 'rgba(255,255,255,0.32)';
-  ctx.fillText('WATER  ·  CHEMISTRY  ·  DIGITAL', nx, ny + fsize * 0.65);
+
+  // TAYFUN — upper line
+  ctx.font = `700 ${fsize}px 'Cormorant Garamond', serif`;
+  ctx.fillStyle = 'rgba(255,255,255,0.97)';
+  ctx.fillText('TAYFUN', nx, ny - fsize * 0.05);
+
+  // Evcil — lower line, italic amber
+  ctx.font = `300 italic ${fsize * 1.12}px 'Cormorant Garamond', serif`;
+  ctx.fillStyle = 'rgba(230,190,105,0.96)';
+  ctx.fillText('Evcil', nx, ny + lineH * 0.88);
+
+  // Thin separator line between the two words
+  const sepW = fsize * 1.8;
+  ctx.beginPath();
+  ctx.moveTo(nx - sepW / 2, ny + lineH * 0.12);
+  ctx.lineTo(nx + sepW / 2, ny + lineH * 0.12);
+  ctx.strokeStyle = 'rgba(230,190,105,0.28)';
+  ctx.lineWidth = 0.8;
+  ctx.stroke();
+
+  // Subtitle below Evcil
+  ctx.font = `400 ${Math.max(8, fsize * 0.20)}px 'Space Mono', monospace`;
+  ctx.fillStyle = 'rgba(255,255,255,0.28)';
+  ctx.fillText('WATER  ·  CHEMISTRY  ·  DIGITAL', nx, ny + lineH * 1.6);
 }
 
 /* ---- Node positions (fixed, with gentle float) ---- */
