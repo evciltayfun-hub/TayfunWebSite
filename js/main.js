@@ -427,6 +427,35 @@ function drawCircuitGrid(cStart) {
   });
 }
 
+/* ---- Cursor glow + ripples ---- */
+function drawCursorEffect() {
+  ripples = ripples.filter(r => r.alpha > 0.015);
+  ripples.forEach(r => {
+    r.r   += 2.2;
+    r.alpha *= 0.92;
+    ctx.beginPath();
+    ctx.arc(r.x, r.y, r.r, 0, Math.PI * 2);
+    const side = r.x / W;
+    const rc = side < 0.4 ? '80,210,240' : side < 0.6 ? '160,215,140' : '215,165,55';
+    ctx.strokeStyle = `rgba(${rc},${r.alpha})`;
+    ctx.lineWidth = 1.1;
+    ctx.stroke();
+  });
+
+  if (mx > 0 && my > 0) {
+    const side = mx / W;
+    const gc = side < 0.4 ? [30,180,220] : side < 0.6 ? [130,210,100] : [220,165,40];
+    const cg = ctx.createRadialGradient(mx, my, 0, mx, my, 75);
+    cg.addColorStop(0, `rgba(${gc[0]},${gc[1]},${gc[2]},0.10)`);
+    cg.addColorStop(0.5, `rgba(${gc[0]},${gc[1]},${gc[2]},0.03)`);
+    cg.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = cg;
+    ctx.beginPath();
+    ctx.arc(mx, my, 75, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
 /* ---- Particles ---- */
 function drawParticles(wEnd, cStart) {
   // Circuit-side connection lines (drawn first, under particles)
@@ -452,6 +481,18 @@ function drawParticles(wEnd, cStart) {
     if (p.x > W + 15) { p.x = -8; p.y = Math.random() * H; p.trail = []; }
 
     const prog = p.x / W;
+
+    // Mouse repulsion
+    if (mx > 0 && my > 0) {
+      const rdx = p.x - mx, rdy = p.y - my;
+      const rd2 = rdx * rdx + rdy * rdy;
+      if (rd2 < 7225 && rd2 > 1) { // 85px radius
+        const rd = Math.sqrt(rd2);
+        const force = (85 - rd) / 85 * 2.8;
+        p.x += (rdx / rd) * force;
+        p.y += (rdy / rd) * force * 0.9;
+      }
+    }
 
     // Lateral drift — waves only on water side, dies off in transition
     const waveMult = prog < wEnd / W
@@ -524,7 +565,7 @@ function drawTransitionGlow(wEnd, cStart) {
 function drawName(wEnd, cStart) {
   const nx = (wEnd + cStart) / 2;
   const ny = H * 0.5;
-  const fsize = Math.max(28, Math.min(W * 0.042, 60));
+  const fsize = Math.max(38, Math.min(W * 0.065, 88));
 
   // Soft halo behind name
   const halo = ctx.createRadialGradient(nx, ny - fsize * 0.3, 0, nx, ny, fsize * 2.2);
@@ -563,10 +604,15 @@ function updateNodes() {
 }
 
 /* ========================================================
-   MOUSE TRACKING
+   MOUSE TRACKING + RIPPLES
    ======================================================== */
+let ripples = [];
+
 document.addEventListener('mousemove', e => {
   mouseNX += (e.clientX / W - mouseNX) * 0.035;
+  if (Math.random() < 0.07) {
+    ripples.push({ x: e.clientX, y: e.clientY, r: 0, alpha: 0.5 });
+  }
 });
 
 /* ========================================================
@@ -597,6 +643,7 @@ function render() {
   drawCircuitGrid(cStart);
   drawParticles(wEnd, cStart);
   drawTransitionGlow(wEnd, cStart);
+  drawCursorEffect();
   drawName(wEnd, cStart);
   updateNodes();
 
