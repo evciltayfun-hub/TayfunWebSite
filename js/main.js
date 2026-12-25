@@ -335,14 +335,14 @@ function buildBubbles() {
 }
 
 function drawBackground() {
-  ctx.fillStyle = '#030810';
+  ctx.fillStyle = '#0c0908';
   ctx.fillRect(0, 0, W, H);
 
-  // Subtle radial glow behind sphere
+  // Warm radial glow behind sphere
   const bg = ctx.createRadialGradient(cx, cy, 0, cx, cy, R * 2.2);
-  bg.addColorStop(0,   'rgba(5,24,55,.7)');
-  bg.addColorStop(0.4, 'rgba(3,8,16,.4)');
-  bg.addColorStop(1,   'rgba(3,8,16,0)');
+  bg.addColorStop(0,   'rgba(42,24,10,.65)');
+  bg.addColorStop(0.4, 'rgba(16,10,5,.4)');
+  bg.addColorStop(1,   'rgba(12,9,8,0)');
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, W, H);
 }
@@ -355,8 +355,8 @@ function drawSphere() {
   ctx.arc(cx, cy, R, 0, Math.PI * 2);
   ctx.clip();
 
-  // — circuit base (fills whole sphere) —
-  ctx.fillStyle = '#030a16';
+  // — circuit base (fills whole sphere, warm dark) —
+  ctx.fillStyle = '#100c06';
   ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
   drawCircuits();
 
@@ -364,14 +364,15 @@ function drawSphere() {
   ctx.save();
   const path = buildDivisionPath(splitX, true);
   ctx.clip(path);
-  // Water gradient: lighter near surface, deeper below
+  // Water gradient: deep ocean, slightly warmer blue-green
   const waterGrad = ctx.createLinearGradient(0, cy - R, 0, cy + R);
-  waterGrad.addColorStop(0, '#062240');
-  waterGrad.addColorStop(0.4, '#051a30');
-  waterGrad.addColorStop(1, '#020d1e');
+  waterGrad.addColorStop(0,   '#062535');
+  waterGrad.addColorStop(0.4, '#041c28');
+  waterGrad.addColorStop(1,   '#020f18');
   ctx.fillStyle = waterGrad;
   ctx.fillRect(cx - R - 5, cy - R, R * 2 + 5, R * 2);
   drawWaves(splitX);
+  drawCaustics(splitX);
   drawBubbles();
   ctx.restore();
 
@@ -396,36 +397,36 @@ function drawSphere() {
   ctx.beginPath();
   ctx.arc(cx, cy, R, 0, Math.PI * 2);
   const pulse = Math.sin(t * 0.018) * 0.08 + 0.92;
-  ctx.strokeStyle = `rgba(45,212,191,${0.38 * pulse})`;
+  ctx.strokeStyle = `rgba(200,151,110,${0.4 * pulse})`;
   ctx.lineWidth = 1.5;
   ctx.stroke();
 
-  // outer soft glow
+  // outer soft warm glow
   const og = ctx.createRadialGradient(cx, cy, R * 0.75, cx, cy, R * 1.08);
-  og.addColorStop(0, 'rgba(45,212,191,0)');
-  og.addColorStop(0.75, 'rgba(45,212,191,0)');
-  og.addColorStop(1, `rgba(45,212,191,${0.18 * pulse})`);
+  og.addColorStop(0, 'rgba(200,151,110,0)');
+  og.addColorStop(0.75, 'rgba(200,151,110,0)');
+  og.addColorStop(1, `rgba(200,151,110,${0.16 * pulse})`);
   ctx.beginPath();
   ctx.arc(cx, cy, R * 1.08, 0, Math.PI * 2);
   ctx.fillStyle = og;
   ctx.fill();
 
   // sphere-interior text labels (very subtle)
-  ctx.font = `600 ${R * 0.08}px Barlow Condensed, sans-serif`;
+  ctx.font = `600 ${R * 0.08}px Space Mono, monospace`;
   ctx.letterSpacing = '0.2em';
   ctx.textAlign = 'center';
 
   // Water label (left half)
   ctx.save();
   ctx.globalAlpha = 0.07;
-  ctx.fillStyle = '#2dd4bf';
+  ctx.fillStyle = '#a0ccd4';
   ctx.fillText('WATER', splitX - R * 0.28, cy + R * 0.65);
   ctx.restore();
 
   // Data label (right half)
   ctx.save();
   ctx.globalAlpha = 0.07;
-  ctx.fillStyle = '#38bdf8';
+  ctx.fillStyle = '#c8976e';
   ctx.fillText('DATA', splitX + R * 0.28, cy + R * 0.65);
   ctx.restore();
 }
@@ -457,10 +458,10 @@ function buildDivisionPath(splitX, leftSide) {
 
 function drawWaves(splitX) {
   const waves = [
-    { freq: 0.013, amp: 32, speed: 0.016, color: 'rgba(45,212,191,.22)', stroke: 'rgba(45,212,191,.55)' },
-    { freq: 0.021, amp: 22, speed: -0.019, color: 'rgba(56,189,248,.18)', stroke: 'rgba(56,189,248,.4)' },
-    { freq: 0.029, amp: 14, speed: 0.028,  color: 'rgba(14,116,144,.28)', stroke: null },
-    { freq: 0.041, amp: 8,  speed: -0.012, color: 'rgba(45,212,191,.12)', stroke: null },
+    { freq: 0.013, amp: 32, speed: 0.016, color: 'rgba(70,160,170,.22)', stroke: 'rgba(100,190,200,.50)' },
+    { freq: 0.021, amp: 22, speed: -0.019, color: 'rgba(50,130,160,.20)', stroke: 'rgba(80,160,185,.38)' },
+    { freq: 0.029, amp: 14, speed: 0.028,  color: 'rgba(20,80,110,.30)',  stroke: null },
+    { freq: 0.041, amp: 8,  speed: -0.012, color: 'rgba(60,140,155,.14)', stroke: null },
   ];
 
   waves.forEach((w, i) => {
@@ -492,13 +493,32 @@ function drawWaves(splitX) {
   });
 }
 
+function drawCaustics(splitX) {
+  // Simulate caustic light patterns (dancing bright spots on pool floor)
+  for (let i = 0; i < 12; i++) {
+    const baseX = cx - R * 0.6 + Math.sin(t * 0.014 + i * 1.73) * R * 0.5;
+    const baseY = cy + Math.cos(t * 0.011 + i * 2.09) * R * 0.4;
+    if (baseX >= splitX) continue; // only on water side
+    const r = R * (0.04 + Math.abs(Math.sin(t * 0.022 + i)) * 0.04);
+    const alpha = (0.025 + Math.sin(t * 0.03 + i * 0.8) * 0.015);
+    const cg = ctx.createRadialGradient(baseX, baseY, 0, baseX, baseY, r);
+    cg.addColorStop(0, `rgba(160,220,230,${alpha * 3})`);
+    cg.addColorStop(0.4, `rgba(100,185,210,${alpha})`);
+    cg.addColorStop(1, 'rgba(70,160,185,0)');
+    ctx.beginPath();
+    ctx.arc(baseX, baseY, r, 0, Math.PI * 2);
+    ctx.fillStyle = cg;
+    ctx.fill();
+  }
+}
+
 function drawBubbles() {
   bubbles.forEach(b => {
     b.y -= b.spd;
     if (b.y < cy - R) b.y = cy + R;
     ctx.beginPath();
     ctx.arc(cx + b.x, b.y, b.r, 0, Math.PI * 2);
-    ctx.strokeStyle = `rgba(45,212,191,${b.alpha})`;
+    ctx.strokeStyle = `rgba(90,170,180,${b.alpha})`;
     ctx.lineWidth = 0.6;
     ctx.stroke();
   });
@@ -507,8 +527,8 @@ function drawBubbles() {
 function drawCircuits() {
   circuits.forEach(c => {
     const pulse = Math.sin(t * c.speed + c.phase) * 0.5 + 0.5;
-    const alpha = 0.14 + pulse * 0.3;
-    ctx.strokeStyle = `rgba(45,212,191,${alpha})`;
+    const alpha = 0.18 + pulse * 0.38;
+    ctx.strokeStyle = `rgba(190,145,80,${alpha})`;
     ctx.lineWidth = 0.8;
     ctx.beginPath();
     const sx = cx + c.sx, sy = cy + c.sy;
@@ -521,17 +541,17 @@ function drawCircuits() {
       ctx.stroke();
       ctx.beginPath();
       ctx.arc(ex, ey, 2.2, 0, Math.PI * 2);
-      ctx.fillStyle = `rgba(45,212,191,${alpha})`;
+      ctx.fillStyle = `rgba(190,145,80,${alpha})`;
       ctx.fill();
     } else {
       ctx.stroke();
       ctx.beginPath();
       ctx.arc(ex, sy, 2, 0, Math.PI * 2);
-      ctx.fillStyle = `rgba(56,189,248,${alpha})`;
+      ctx.fillStyle = `rgba(210,130,60,${alpha})`;
       ctx.fill();
     }
 
-    // Traveling signal pulse along horizontal segment
+    // Traveling signal pulse along horizontal segment (warm flash)
     const sigPhase = ((t * c.speed * 1.8 + c.phase) % (Math.PI * 2)) / (Math.PI * 2);
     const sigX = sx + (ex - sx) * sigPhase;
     const sigAlpha = Math.sin(sigPhase * Math.PI) * 0.9;
@@ -539,8 +559,8 @@ function drawCircuits() {
       ctx.beginPath();
       ctx.arc(sigX, sy, 2.8, 0, Math.PI * 2);
       const sigGrad = ctx.createRadialGradient(sigX, sy, 0, sigX, sy, 5);
-      sigGrad.addColorStop(0, `rgba(200,255,250,${sigAlpha})`);
-      sigGrad.addColorStop(1, 'rgba(45,212,191,0)');
+      sigGrad.addColorStop(0, `rgba(255,230,160,${sigAlpha})`);
+      sigGrad.addColorStop(1, 'rgba(190,145,80,0)');
       ctx.fillStyle = sigGrad;
       ctx.fill();
     }
@@ -549,9 +569,9 @@ function drawCircuits() {
 
 function drawDivision(splitX) {
   const gradient = ctx.createLinearGradient(splitX - 20, 0, splitX + 20, 0);
-  gradient.addColorStop(0, 'rgba(45,212,191,0)');
-  gradient.addColorStop(0.5, 'rgba(45,212,191,0.5)');
-  gradient.addColorStop(1, 'rgba(45,212,191,0)');
+  gradient.addColorStop(0, 'rgba(200,151,110,0)');
+  gradient.addColorStop(0.5, 'rgba(200,151,110,0.52)');
+  gradient.addColorStop(1, 'rgba(200,151,110,0)');
 
   ctx.beginPath();
   for (let dy = -R; dy <= R; dy += 2) {
