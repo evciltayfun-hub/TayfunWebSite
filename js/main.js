@@ -14,17 +14,28 @@ const PANELS = {
     eyebrow: '§ Profile',
     title: 'The engineer who treats water like a living system.',
     html: `
-      <div class="panel-body">
-        <p>At the intersection of rigorous chemistry and industrial reality, Tayfun Evcil has built a career that refuses to separate theory from consequence. Water treatment isn't abstract when it's keeping a geothermal power plant online or protecting a steel mill's cooling circuit from scale.</p>
-        <p>Currently at Solenis as an Industrial Solutions Applications Specialist, he designs chemical treatment programs for some of the most demanding environments in the MEA and CIS regions. Every program is backed by verified field data, never approximated.</p>
-        <p>Beyond the field, he builds his own tools — Python-based simulation platforms that run water chemistry models in-house. And increasingly, he uses AI not as a shortcut but as a force multiplier: faster documentation, better proposals, sharper technical reports.</p>
+      <div class="panel-lead">Chemical engineer. 14 years turning water chemistry into industrial outcomes — geothermal plants, steel mills, RO systems — across the Middle East, Africa, and CIS.</div>
+      <div class="stat-row">
+        <div class="stat-block">
+          <span class="stat-num">14</span>
+          <span class="stat-unit">Years</span>
+          <span class="stat-desc">Industrial water treatment</span>
+        </div>
+        <div class="stat-block">
+          <span class="stat-num">25+</span>
+          <span class="stat-unit">Countries</span>
+          <span class="stat-desc">MEA &amp; CIS field work</span>
+        </div>
+        <div class="stat-block">
+          <span class="stat-num">3</span>
+          <span class="stat-unit">Companies</span>
+          <span class="stat-desc">Gemlik → Nalco → Solenis</span>
+        </div>
       </div>
       <div class="panel-hr"></div>
-      <div class="info-row"><span class="info-label">Location</span><span class="info-val">İzmir, Turkey</span></div>
       <div class="info-row"><span class="info-label">Role</span><span class="info-val">Applications Specialist, Solenis</span></div>
-      <div class="info-row"><span class="info-label">Regions</span><span class="info-val">MEA &amp; CIS</span></div>
-      <div class="info-row"><span class="info-label">Education</span><span class="info-val">B.Eng. Chemical Engineering, Ege University, 2011</span></div>
-      <div class="info-row"><span class="info-label">Languages</span><span class="info-val">Turkish, English</span></div>
+      <div class="info-row"><span class="info-label">Base</span><span class="info-val">İzmir, Turkey</span></div>
+      <div class="info-row"><span class="info-label">Education</span><span class="info-val">B.Eng. Chemical Engineering, Ege University</span></div>
       <div class="conviction">
         <div class="conviction-label">Core conviction</div>
         <q>Good chemistry begins with honest data. If the numbers aren't from the field, the program isn't real.</q>
@@ -73,28 +84,28 @@ const PANELS = {
     title: 'Three companies.<br/><em>One discipline.</em>',
     html: `
       <div class="tl-entry">
-        <div class="tl-period">Oct 2023 – Present · 3 yrs+</div>
+        <div class="tl-period">2023 – Present</div>
         <div class="tl-co">Solenis</div>
         <div class="tl-role">Applications Specialist — MEA &amp; CIS</div>
-        <div class="tl-copy">Industrial Solutions Applications Specialist covering Utilities and Geothermal across MEA and CIS. Designs treatment solutions for cooling water, RO, SWRO, geothermal and boiler water systems. Built digital applications for cooling water, RO, wastewater and amine dosing.</div>
+        <div class="tl-copy">Designs treatment programs for geothermal, SWRO, cooling and boiler systems across the region. Built in-house digital tools for RO, cooling water, wastewater and amine dosing.</div>
       </div>
       <div class="tl-entry">
-        <div class="tl-period">Jan 2020 – Sep 2023 · 3 yrs 9 mos</div>
+        <div class="tl-period">2020 – 2023</div>
         <div class="tl-co">Solenis</div>
         <div class="tl-role">Business Development Manager — Turkey &amp; CIS</div>
-        <div class="tl-copy">Grew industrial water treatment business in Turkey and CIS. Led full technical-commercial sales cycles: site surveys, water analysis, solution design, proposals and tenders.</div>
+        <div class="tl-copy">Built and grew the industrial water treatment business from site survey to signed contract.</div>
       </div>
       <div class="tl-entry">
-        <div class="tl-period">Dec 2014 – Jan 2020 · 5 yrs 2 mos</div>
+        <div class="tl-period">2014 – 2020</div>
         <div class="tl-co">Nalco Water — Ecolab</div>
         <div class="tl-role">District Sales Representative</div>
-        <div class="tl-copy">Technical sales and service of water treatment programs in Turkey. Managed cooling water, boiler water and RO accounts; carried out site surveys and system audits.</div>
+        <div class="tl-copy">Technical sales and account management across cooling, boiler, and RO systems in Turkey.</div>
       </div>
       <div class="tl-entry">
-        <div class="tl-period">Jun 2012 – Aug 2014 · 2 yrs 3 mos</div>
-        <div class="tl-co">Gemlik Fertilizer Industry</div>
+        <div class="tl-period">2012 – 2014</div>
+        <div class="tl-co">Gemlik Fertilizer</div>
         <div class="tl-role">Project Engineer</div>
-        <div class="tl-copy">On-site project engineering at a fertilizer production plant. Supported improvement and maintenance projects, working with cooling water, boiler and steam systems.</div>
+        <div class="tl-copy">On-site engineering at a fertilizer plant — cooling water, boiler, and steam systems.</div>
       </div>
     `
   },
@@ -286,9 +297,9 @@ let W, H;
 let mouseNX = 0.5; // normalized mouse X, shifts transition zone
 let t = 0;
 
-// Transition zone (shifts slightly with mouse)
-const BASE_WATER_END    = 0.40;
-const BASE_CIRCUIT_START = 0.60;
+// Transition zone — wide for smooth morphing (shifts with mouse)
+const BASE_WATER_END    = 0.30;
+const BASE_CIRCUIT_START = 0.70;
 
 /* --- Particles --- */
 const NUM_PARTICLES = 520;
@@ -428,31 +439,62 @@ function drawCircuitGrid(cStart) {
 }
 
 /* ---- Cursor glow + ripples ---- */
-function drawCursorEffect() {
-  ripples = ripples.filter(r => r.alpha > 0.015);
+function drawCursorEffect(wEnd, cStart) {
+  const inZone = mx > wEnd && mx < cStart;
+
+  // Ripples expand
+  ripples = ripples.filter(r => r.alpha > 0.012);
   ripples.forEach(r => {
-    r.r   += 2.2;
-    r.alpha *= 0.92;
+    r.r   += inZone ? 3.4 : 2.2;
+    r.alpha *= inZone ? 0.90 : 0.92;
     ctx.beginPath();
     ctx.arc(r.x, r.y, r.r, 0, Math.PI * 2);
     const side = r.x / W;
-    const rc = side < 0.4 ? '80,210,240' : side < 0.6 ? '160,215,140' : '215,165,55';
+    const rc = side < 0.3 ? '70,200,235' : side < 0.7 ? '155,220,110' : '215,165,55';
     ctx.strokeStyle = `rgba(${rc},${r.alpha})`;
-    ctx.lineWidth = 1.1;
+    ctx.lineWidth = inZone ? 1.5 : 1.0;
     ctx.stroke();
   });
 
-  if (mx > 0 && my > 0) {
+  if (mx < 0 || my < 0) return;
+
+  if (inZone) {
+    // Energy burst — rotating spokes from cursor
+    const nSpokes = 10;
+    for (let i = 0; i < nSpokes; i++) {
+      const ang = t * 0.018 + (i * Math.PI * 2) / nSpokes;
+      const inner = 18 + Math.sin(t * 0.07 + i * 0.8) * 5;
+      const outer = 42 + Math.sin(t * 0.045 + i) * 18;
+      ctx.beginPath();
+      ctx.moveTo(mx + Math.cos(ang) * inner, my + Math.sin(ang) * inner);
+      ctx.lineTo(mx + Math.cos(ang) * outer, my + Math.sin(ang) * outer);
+      ctx.strokeStyle = `rgba(155,230,120,${0.28 + Math.sin(t * 0.055 + i) * 0.14})`;
+      ctx.lineWidth = 0.9;
+      ctx.stroke();
+    }
+    // Pulsing outer ring
+    const pulse = Math.sin(t * 0.055) * 0.5 + 0.5;
+    ctx.beginPath();
+    ctx.arc(mx, my, 55 + pulse * 20, 0, Math.PI * 2);
+    ctx.strokeStyle = `rgba(140,220,100,${0.18 + pulse * 0.18})`;
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+    // Bright core
+    const coreG = ctx.createRadialGradient(mx, my, 0, mx, my, 45);
+    coreG.addColorStop(0, 'rgba(180,235,130,0.22)');
+    coreG.addColorStop(0.5, 'rgba(140,215,100,0.07)');
+    coreG.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = coreG;
+    ctx.beginPath(); ctx.arc(mx, my, 45, 0, Math.PI * 2); ctx.fill();
+  } else {
+    // Normal zone — soft glow
     const side = mx / W;
-    const gc = side < 0.4 ? [30,180,220] : side < 0.6 ? [130,210,100] : [220,165,40];
-    const cg = ctx.createRadialGradient(mx, my, 0, mx, my, 75);
-    cg.addColorStop(0, `rgba(${gc[0]},${gc[1]},${gc[2]},0.10)`);
-    cg.addColorStop(0.5, `rgba(${gc[0]},${gc[1]},${gc[2]},0.03)`);
+    const gc = side < 0.3 ? [30,180,220] : [220,165,40];
+    const cg = ctx.createRadialGradient(mx, my, 0, mx, my, 70);
+    cg.addColorStop(0, `rgba(${gc[0]},${gc[1]},${gc[2]},0.09)`);
     cg.addColorStop(1, 'rgba(0,0,0,0)');
     ctx.fillStyle = cg;
-    ctx.beginPath();
-    ctx.arc(mx, my, 75, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.beginPath(); ctx.arc(mx, my, 70, 0, Math.PI * 2); ctx.fill();
   }
 }
 
@@ -482,15 +524,26 @@ function drawParticles(wEnd, cStart) {
 
     const prog = p.x / W;
 
-    // Mouse repulsion
+    // Mouse interaction: attract in transition zone, repel elsewhere
     if (mx > 0 && my > 0) {
       const rdx = p.x - mx, rdy = p.y - my;
       const rd2 = rdx * rdx + rdy * rdy;
-      if (rd2 < 7225 && rd2 > 1) { // 85px radius
-        const rd = Math.sqrt(rd2);
-        const force = (85 - rd) / 85 * 2.8;
-        p.x += (rdx / rd) * force;
-        p.y += (rdy / rd) * force * 0.9;
+      if (mx > wEnd && mx < cStart) {
+        // ATTRACT in zone — particles swarm toward cursor
+        if (rd2 < 25600 && rd2 > 400) { // 160px
+          const rd = Math.sqrt(rd2);
+          const force = (160 - rd) / 160 * 1.8;
+          p.x -= (rdx / rd) * force;
+          p.y -= (rdy / rd) * force;
+        }
+      } else {
+        // REPEL outside zone
+        if (rd2 < 7225 && rd2 > 1) { // 85px
+          const rd = Math.sqrt(rd2);
+          const force = (85 - rd) / 85 * 2.8;
+          p.x += (rdx / rd) * force;
+          p.y += (rdy / rd) * force * 0.9;
+        }
       }
     }
 
@@ -561,11 +614,11 @@ function drawTransitionGlow(wEnd, cStart) {
   ctx.fillRect(wEnd, 0, cStart - wEnd, H);
 }
 
-/* ---- Name in center ---- */
+/* ---- Name at true screen center ---- */
 function drawName(wEnd, cStart) {
-  const nx = (wEnd + cStart) / 2;
-  const ny = H * 0.5;
-  const fsize = Math.max(38, Math.min(W * 0.065, 88));
+  const nx = W / 2;
+  const ny = H / 2;
+  const fsize = Math.max(44, Math.min(W * 0.075, 100));
 
   // Soft halo behind name
   const halo = ctx.createRadialGradient(nx, ny - fsize * 0.3, 0, nx, ny, fsize * 2.2);
@@ -610,8 +663,12 @@ let ripples = [];
 
 document.addEventListener('mousemove', e => {
   mouseNX += (e.clientX / W - mouseNX) * 0.035;
-  if (Math.random() < 0.07) {
-    ripples.push({ x: e.clientX, y: e.clientY, r: 0, alpha: 0.5 });
+  const wE = (BASE_WATER_END    + (mouseNX - 0.5) * 0.10) * (W || window.innerWidth);
+  const cS = (BASE_CIRCUIT_START + (mouseNX - 0.5) * 0.10) * (W || window.innerWidth);
+  const inZone = e.clientX > wE && e.clientX < cS;
+  const chance = inZone ? 0.32 : 0.06;
+  if (Math.random() < chance) {
+    ripples.push({ x: e.clientX, y: e.clientY, r: 0, alpha: inZone ? 0.70 : 0.45 });
   }
 });
 
@@ -643,7 +700,7 @@ function render() {
   drawCircuitGrid(cStart);
   drawParticles(wEnd, cStart);
   drawTransitionGlow(wEnd, cStart);
-  drawCursorEffect();
+  drawCursorEffect(wEnd, cStart);
   drawName(wEnd, cStart);
   updateNodes();
 
