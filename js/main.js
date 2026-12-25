@@ -1,6 +1,6 @@
 /* ============================================================
-   TAYFUN EVCİL — INTERACTIVE SPHERE EXPERIENCE
-   main.js — sphere canvas + orbital nodes + panel system
+   TAYFUN EVCİL — WATER → DIGITAL TRANSFORMATION
+   Full-screen particle system: water flows into circuit
    ============================================================ */
 
 (function () {
@@ -82,19 +82,19 @@ const PANELS = {
         <div class="tl-period">Jan 2020 – Sep 2023 · 3 yrs 9 mos</div>
         <div class="tl-co">Solenis</div>
         <div class="tl-role">Business Development Manager — Turkey &amp; CIS</div>
-        <div class="tl-copy">Grew industrial water treatment business in Turkey and CIS. Led full technical-commercial sales cycles: site surveys, water analysis, solution design, proposals and tenders. Worked with distributors, channel partners and OEMs across several countries.</div>
+        <div class="tl-copy">Grew industrial water treatment business in Turkey and CIS. Led full technical-commercial sales cycles: site surveys, water analysis, solution design, proposals and tenders.</div>
       </div>
       <div class="tl-entry">
         <div class="tl-period">Dec 2014 – Jan 2020 · 5 yrs 2 mos</div>
         <div class="tl-co">Nalco Water — Ecolab</div>
         <div class="tl-role">District Sales Representative</div>
-        <div class="tl-copy">Technical sales and service of water treatment programs in Turkey. Managed cooling water, boiler water and RO accounts; carried out site surveys and system audits; designed dosing and monitoring programs.</div>
+        <div class="tl-copy">Technical sales and service of water treatment programs in Turkey. Managed cooling water, boiler water and RO accounts; carried out site surveys and system audits.</div>
       </div>
       <div class="tl-entry">
         <div class="tl-period">Jun 2012 – Aug 2014 · 2 yrs 3 mos</div>
         <div class="tl-co">Gemlik Fertilizer Industry</div>
         <div class="tl-role">Project Engineer</div>
-        <div class="tl-copy">On-site project engineering at a fertilizer production plant. Supported improvement and maintenance projects from evaluation to commissioning, working with cooling water, boiler and steam systems.</div>
+        <div class="tl-copy">On-site project engineering at a fertilizer production plant. Supported improvement and maintenance projects, working with cooling water, boiler and steam systems.</div>
       </div>
     `
   },
@@ -113,7 +113,7 @@ const PANELS = {
         <div class="proj-num-s">02 / Field Delivery</div>
         <div class="proj-title-s">Multi-Site Industrial Treatment Program</div>
         <div class="proj-client-s">Energy &amp; Steel Sector — MEA Region</div>
-        <div class="proj-desc-s">Full technical and commercial documentation for two major industrial facilities simultaneously — an energy plant and a steel complex. SWRO, boiler, and cooling water scope. No estimates, no fabrications.</div>
+        <div class="proj-desc-s">Full technical and commercial documentation for two major industrial facilities simultaneously — an energy plant and a steel complex. SWRO, boiler, and cooling water scope.</div>
       </div>
       <div class="proj-entry">
         <div class="proj-num-s">03 / Engineering</div>
@@ -131,13 +131,13 @@ const PANELS = {
         <div class="proj-num-s">06 / Engineering Software</div>
         <div class="proj-title-s">RO Optimizer</div>
         <div class="proj-client-s">Web App — Python / Flask / PHREEQC</div>
-        <div class="proj-desc-s">Reverse osmosis scaling and recovery tool. Splits raw water analysis into feed, permeate and brine at chosen recovery, calculates mineral saturation with USGS PHREEQC engine. Reports LSI, Ryznar, Stiff-Davis, Puckorius and Larson-Skold.</div>
+        <div class="proj-desc-s">Reverse osmosis scaling and recovery tool. Splits raw water analysis into feed, permeate and brine at chosen recovery, calculates mineral saturation with USGS PHREEQC engine.</div>
       </div>
       <div class="proj-entry">
         <div class="proj-num-s">07 / Field Tool</div>
         <div class="proj-title-s">GeoWell Assessment</div>
         <div class="proj-client-s">Geothermal Field Tool — Python / Flask</div>
-        <div class="proj-desc-s">Chemical cleaning assessment for geothermal wells, built for Kenya. Flash point, steam quality, reservoir temperature from geothermometers, brine charge balance, mineral saturation along well depth, wellbore volume sizing.</div>
+        <div class="proj-desc-s">Chemical cleaning assessment for geothermal wells, built for Kenya. Flash point, steam quality, reservoir temperature from geothermometers, brine charge balance, mineral saturation along well depth.</div>
       </div>
     `
   },
@@ -187,16 +187,17 @@ const PANELS = {
 };
 
 /* ========================================================
-   NODE DEFINITIONS
+   NODE DEFINITIONS — fixed positions across the landscape
+   nx/ny = normalized screen position (0–1)
    ======================================================== */
 const NODES = [
-  { id: 'about',    label: 'About',          angle: -Math.PI * 0.5,   orbitR: 1.52, speed: 0.00060 },
-  { id: 'water',    label: 'Water Chem',     angle: -Math.PI * 0.17,  orbitR: 1.60, speed: 0.00050 },
-  { id: 'digital',  label: 'Digital',        angle:  Math.PI * 0.17,  orbitR: 1.55, speed: 0.00070 },
-  { id: 'career',   label: 'Career',         angle:  Math.PI * 0.50,  orbitR: 1.58, speed: 0.00055 },
-  { id: 'projects', label: 'Projects',       angle:  Math.PI * 0.83,  orbitR: 1.52, speed: 0.00065 },
-  { id: 'beyond',   label: 'Beyond',         angle:  Math.PI * 1.17,  orbitR: 1.60, speed: 0.00045 },
-  { id: 'contact',  label: 'Contact',        angle:  Math.PI * 1.50,  orbitR: 1.55, speed: 0.00072 },
+  { id: 'about',    label: 'About',      nx: 0.14, ny: 0.30, side: 'water'    },
+  { id: 'water',    label: 'Water Chem', nx: 0.20, ny: 0.68, side: 'water'    },
+  { id: 'career',   label: 'Career',     nx: 0.44, ny: 0.28, side: 'mid'      },
+  { id: 'beyond',   label: 'Beyond',     nx: 0.46, ny: 0.72, side: 'mid'      },
+  { id: 'digital',  label: 'Digital',    nx: 0.72, ny: 0.26, side: 'circuit'  },
+  { id: 'projects', label: 'Projects',   nx: 0.78, ny: 0.60, side: 'circuit'  },
+  { id: 'contact',  label: 'Contact',    nx: 0.88, ny: 0.40, side: 'circuit'  },
 ];
 
 /* ========================================================
@@ -208,7 +209,6 @@ const dimmer  = document.getElementById('dimmer');
 const panel   = document.getElementById('panel');
 const panelIn = panel.querySelector('.panel-inner');
 
-// Create node elements
 NODES.forEach(n => {
   const el = document.createElement('div');
   el.className = 'node';
@@ -217,6 +217,7 @@ NODES.forEach(n => {
   el.addEventListener('click', () => openPanel(n.id));
   document.body.appendChild(el);
   n.el = el;
+  if (n.side === 'circuit') el.classList.add('flip');
 });
 
 /* ========================================================
@@ -227,15 +228,12 @@ let activeNode = null;
 function openPanel(id) {
   const data = PANELS[id];
   if (!data) return;
-
   if (activeNode) document.getElementById('node-' + activeNode)?.classList.remove('active');
   activeNode = id;
   document.getElementById('node-' + id)?.classList.add('active');
-
   panelIn.innerHTML = `
     <button class="panel-close" id="panel-close-btn">
-      <span class="panel-close-dash"></span>
-      Close
+      <span class="panel-close-dash"></span>Close
     </button>
     <div class="panel-eyebrow">${data.eyebrow}</div>
     <div class="panel-title">${data.title}</div>
@@ -255,13 +253,12 @@ function closePanel() {
     activeNode = null;
   }
 }
-
 dimmer.addEventListener('click', closePanel);
 
 /* ========================================================
    CUSTOM CURSOR
    ======================================================== */
-const cursor = document.querySelector('.cursor');
+const cursor     = document.querySelector('.cursor');
 const cursorRing = document.querySelector('.cursor-ring');
 let mx = -100, my = -100, rx = -100, ry = -100;
 
@@ -275,359 +272,336 @@ function updateCursor() {
   ry += (my - ry) * 0.12;
   cursorRing.style.left = rx + 'px';
   cursorRing.style.top  = ry + 'px';
-
-  const hovering = document.elementFromPoint(mx, my)?.closest('.node, .panel-close, .form-submit-s, .ext-link, button, a');
+  const hovering = document.elementFromPoint(mx, my)?.closest('.node,.panel-close,.form-submit-s,.ext-link,button,a');
   cursor.classList.toggle('hovering', !!hovering);
   cursorRing.classList.toggle('hovering', !!hovering);
-
   requestAnimationFrame(updateCursor);
 }
 updateCursor();
 
 /* ========================================================
-   SPHERE — CANVAS ENGINE
+   CANVAS ENGINE — WATER → DIGITAL
    ======================================================== */
-let W, H, cx, cy, R;
-let mouseNX = 0.5; // normalized mouse X 0–1
+let W, H;
+let mouseNX = 0.5; // normalized mouse X, shifts transition zone
 let t = 0;
 
-// Precomputed circuit lines
-let circuits = [];
-let bubbles  = [];
+// Transition zone (shifts slightly with mouse)
+const BASE_WATER_END    = 0.40;
+const BASE_CIRCUIT_START = 0.60;
 
-function resize() {
-  W = canvas.width  = window.innerWidth;
-  H = canvas.height = window.innerHeight;
-  cx = W / 2;
-  cy = H / 2;
-  R  = Math.min(W, H) * 0.26;
-  buildCircuits();
-  buildBubbles();
+/* --- Particles --- */
+const NUM_PARTICLES = 520;
+const particles = [];
+
+function mkParticle(randomX) {
+  return {
+    x:     randomX ? Math.random() * W : Math.random() * -40,
+    y:     Math.random() * (H || window.innerHeight),
+    vy:    (Math.random() - 0.5) * 0.35,
+    spd:   0.30 + Math.random() * 0.55,
+    phase: Math.random() * Math.PI * 2,
+    size:  1.3 + Math.random() * 2.5,
+    alpha: 0.52 + Math.random() * 0.42,
+    trail: [],
+  };
 }
 
-function buildCircuits() {
-  circuits = [];
-  const count = 28;
-  for (let i = 0; i < count; i++) {
-    const sx = Math.random() * R * 0.85 + 10;
-    const sy = (Math.random() - 0.5) * R * 1.7;
-    const len = Math.random() * 55 + 15;
-    const dir = Math.random() > 0.5 ? 1 : -1;
-    circuits.push({
-      sx, sy, len, dir,
-      elbowLen: Math.random() * 38 + 8,
-      elbowDir: Math.random() > 0.5 ? 1 : -1,
-      hasElbow: Math.random() > 0.4,
-      phase: Math.random() * Math.PI * 2,
-      speed: Math.random() * 0.025 + 0.008,
+/* --- Circuit grid --- */
+let gridRows = [];
+let signals  = [];
+
+function buildGrid() {
+  const rowH = Math.max(32, Math.round(H / 14));
+  gridRows = [];
+  const nRows = Math.ceil(H / rowH) + 1;
+  for (let r = 0; r < nRows; r++) {
+    const y = (r + 0.5) * rowH;
+    const nNodes = 11;
+    const nodes = [];
+    for (let n = 0; n < nNodes; n++) {
+      nodes.push({ xFrac: BASE_CIRCUIT_START + (n / (nNodes - 1)) * (1 - BASE_CIRCUIT_START) * 0.92, pulse: Math.random() * Math.PI * 2 });
+    }
+    gridRows.push({ y, rowH, nodes });
+  }
+  signals = [];
+  for (let i = 0; i < 20; i++) {
+    signals.push({
+      row:      Math.floor(Math.random() * nRows),
+      progress: Math.random(),
+      spd:      0.0028 + Math.random() * 0.0045,
     });
   }
 }
 
-function buildBubbles() {
-  bubbles = Array.from({ length: 18 }, () => ({
-    x:     (Math.random() - 0.6) * R * 1.3,
-    y:     Math.random() * R * 1.5,
-    r:     Math.random() * 3.5 + 0.8,
-    spd:   Math.random() * 0.5 + 0.15,
-    alpha: Math.random() * 0.35 + 0.08,
-  }));
-}
+function lerp(a, b, v) { return a + (b - a) * v; }
 
+/* ---- drawBackground ---- */
 function drawBackground() {
-  ctx.fillStyle = '#0c0908';
-  ctx.fillRect(0, 0, W, H);
-
-  // Warm radial glow behind sphere
-  const bg = ctx.createRadialGradient(cx, cy, 0, cx, cy, R * 2.2);
-  bg.addColorStop(0,   'rgba(42,24,10,.65)');
-  bg.addColorStop(0.4, 'rgba(16,10,5,.4)');
-  bg.addColorStop(1,   'rgba(12,9,8,0)');
-  ctx.fillStyle = bg;
+  ctx.fillStyle = '#050a12';
   ctx.fillRect(0, 0, W, H);
 }
 
-function drawSphere() {
-  const splitX = cx + (mouseNX - 0.5) * R * 0.55;
-
-  ctx.save();
-  ctx.beginPath();
-  ctx.arc(cx, cy, R, 0, Math.PI * 2);
-  ctx.clip();
-
-  // — circuit base (fills whole sphere, warm dark) —
-  ctx.fillStyle = '#100c06';
-  ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
-  drawCircuits();
-
-  // — water side (clipped to left of wavy division) —
-  ctx.save();
-  const path = buildDivisionPath(splitX, true);
-  ctx.clip(path);
-  // Water gradient: deep ocean, slightly warmer blue-green
-  const waterGrad = ctx.createLinearGradient(0, cy - R, 0, cy + R);
-  waterGrad.addColorStop(0,   '#062535');
-  waterGrad.addColorStop(0.4, '#041c28');
-  waterGrad.addColorStop(1,   '#020f18');
-  ctx.fillStyle = waterGrad;
-  ctx.fillRect(cx - R - 5, cy - R, R * 2 + 5, R * 2);
-  drawWaves(splitX);
-  drawCaustics(splitX);
-  drawBubbles();
-  ctx.restore();
-
-  // — division glow line —
-  drawDivision(splitX);
-
-  // — 3D sphere inner vignette (depth) —
-  ctx.save();
-  ctx.beginPath();
-  ctx.arc(cx, cy, R, 0, Math.PI * 2);
-  ctx.clip();
-  const vig = ctx.createRadialGradient(cx, cy, R * 0.45, cx, cy, R);
-  vig.addColorStop(0, 'rgba(0,0,0,0)');
-  vig.addColorStop(1, 'rgba(0,0,0,0.55)');
-  ctx.fillStyle = vig;
-  ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
-  ctx.restore();
-
-  ctx.restore();
-
-  // — outer ring —
-  ctx.beginPath();
-  ctx.arc(cx, cy, R, 0, Math.PI * 2);
-  const pulse = Math.sin(t * 0.018) * 0.08 + 0.92;
-  ctx.strokeStyle = `rgba(200,151,110,${0.4 * pulse})`;
-  ctx.lineWidth = 1.5;
-  ctx.stroke();
-
-  // outer soft warm glow
-  const og = ctx.createRadialGradient(cx, cy, R * 0.75, cx, cy, R * 1.08);
-  og.addColorStop(0, 'rgba(200,151,110,0)');
-  og.addColorStop(0.75, 'rgba(200,151,110,0)');
-  og.addColorStop(1, `rgba(200,151,110,${0.16 * pulse})`);
-  ctx.beginPath();
-  ctx.arc(cx, cy, R * 1.08, 0, Math.PI * 2);
-  ctx.fillStyle = og;
-  ctx.fill();
-
-  // sphere-interior text labels (very subtle)
-  ctx.font = `600 ${R * 0.08}px Space Mono, monospace`;
-  ctx.letterSpacing = '0.2em';
-  ctx.textAlign = 'center';
-
-  // Water label (left half)
-  ctx.save();
-  ctx.globalAlpha = 0.07;
-  ctx.fillStyle = '#a0ccd4';
-  ctx.fillText('WATER', splitX - R * 0.28, cy + R * 0.65);
-  ctx.restore();
-
-  // Data label (right half)
-  ctx.save();
-  ctx.globalAlpha = 0.07;
-  ctx.fillStyle = '#c8976e';
-  ctx.fillText('DATA', splitX + R * 0.28, cy + R * 0.65);
-  ctx.restore();
-}
-
-function buildDivisionPath(splitX, leftSide) {
-  const path = new Path2D();
-  path.moveTo(cx - R - 5, cy - R);
-  path.lineTo(cx - R - 5, cy + R);
-  path.lineTo(cx + R + 5, cy + R);
-  path.lineTo(cx + R + 5, cy - R);
-  // Wavy division line going up
-  for (let dy = R; dy >= -R; dy -= 2) {
-    const wx = splitX + Math.sin(dy * 0.026 + t * 0.28) * 24;
-    path.lineTo(wx, cy + dy);
-  }
-  path.closePath();
-  // If leftSide we need left of the wavy path
-  // Build a second path that is just the left portion
-  const leftPath = new Path2D();
-  leftPath.moveTo(cx - R - 5, cy - R);
-  leftPath.lineTo(cx - R - 5, cy + R);
-  for (let dy = R; dy >= -R; dy -= 2) {
-    const wx = splitX + Math.sin(dy * 0.026 + t * 0.28) * 24;
-    leftPath.lineTo(wx, cy + dy);
-  }
-  leftPath.closePath();
-  return leftSide ? leftPath : path;
-}
-
-function drawWaves(splitX) {
-  const waves = [
-    { freq: 0.013, amp: 32, speed: 0.016, color: 'rgba(70,160,170,.22)', stroke: 'rgba(100,190,200,.50)' },
-    { freq: 0.021, amp: 22, speed: -0.019, color: 'rgba(50,130,160,.20)', stroke: 'rgba(80,160,185,.38)' },
-    { freq: 0.029, amp: 14, speed: 0.028,  color: 'rgba(20,80,110,.30)',  stroke: null },
-    { freq: 0.041, amp: 8,  speed: -0.012, color: 'rgba(60,140,155,.14)', stroke: null },
-  ];
-
-  waves.forEach((w, i) => {
-    const phase = t * w.speed + i * Math.PI * 0.6;
+/* ---- Water side: ambient glows + caustics ---- */
+function drawWaterAmbient(wEnd) {
+  for (let i = 0; i < 7; i++) {
+    const gx = W * 0.14 + Math.sin(t * 0.0038 + i * 1.09) * W * 0.16;
+    const gy = H * 0.5  + Math.cos(t * 0.0031 + i * 0.87) * H * 0.38;
+    const gr = ctx.createRadialGradient(gx, gy, 0, gx, gy, 160 + i * 25);
+    gr.addColorStop(0, 'rgba(10,130,165,0.13)');
+    gr.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.save();
     ctx.beginPath();
-    for (let x = cx - R - 5; x <= cx + R + 5; x += 2) {
-      const y = cy - 10 + Math.sin(x * w.freq + phase) * w.amp;
-      if (x === cx - R - 5) ctx.moveTo(x, y);
-      else ctx.lineTo(x, y);
-    }
-    ctx.lineTo(cx + R + 5, cy + R);
-    ctx.lineTo(cx - R - 5, cy + R);
-    ctx.closePath();
-    ctx.fillStyle = w.color;
-    ctx.fill();
-
-    // Draw the wave crest line for top 2 waves
-    if (w.stroke) {
-      ctx.beginPath();
-      for (let x = cx - R - 5; x <= cx + R + 5; x += 2) {
-        const y = cy - 10 + Math.sin(x * w.freq + phase) * w.amp;
-        if (x === cx - R - 5) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
-      }
-      ctx.strokeStyle = w.stroke;
-      ctx.lineWidth = 1.2;
-      ctx.stroke();
-    }
-  });
-}
-
-function drawCaustics(splitX) {
-  // Simulate caustic light patterns (dancing bright spots on pool floor)
-  for (let i = 0; i < 12; i++) {
-    const baseX = cx - R * 0.6 + Math.sin(t * 0.014 + i * 1.73) * R * 0.5;
-    const baseY = cy + Math.cos(t * 0.011 + i * 2.09) * R * 0.4;
-    if (baseX >= splitX) continue; // only on water side
-    const r = R * (0.04 + Math.abs(Math.sin(t * 0.022 + i)) * 0.04);
-    const alpha = (0.025 + Math.sin(t * 0.03 + i * 0.8) * 0.015);
-    const cg = ctx.createRadialGradient(baseX, baseY, 0, baseX, baseY, r);
-    cg.addColorStop(0, `rgba(160,220,230,${alpha * 3})`);
-    cg.addColorStop(0.4, `rgba(100,185,210,${alpha})`);
-    cg.addColorStop(1, 'rgba(70,160,185,0)');
+    ctx.rect(0, 0, wEnd + 80, H);
+    ctx.clip();
+    ctx.fillStyle = gr;
+    ctx.fillRect(0, 0, wEnd + 80, H);
+    ctx.restore();
+  }
+  // Caustic flares
+  for (let i = 0; i < 11; i++) {
+    const lx = W * 0.06 + Math.sin(t * 0.0115 + i * 1.73) * W * 0.30;
+    const ly = H * 0.3  + Math.cos(t * 0.0092 + i * 2.11) * H * 0.42;
+    if (lx > wEnd + 55) continue;
+    const r = 16 + Math.abs(Math.sin(t * 0.022 + i)) * 10;
+    const lg = ctx.createRadialGradient(lx, ly, 0, lx, ly, r);
+    lg.addColorStop(0, 'rgba(130,235,250,0.20)');
+    lg.addColorStop(0.4, 'rgba(60,185,220,0.07)');
+    lg.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = lg;
     ctx.beginPath();
-    ctx.arc(baseX, baseY, r, 0, Math.PI * 2);
-    ctx.fillStyle = cg;
+    ctx.arc(lx, ly, r * 1.6, 0, Math.PI * 2);
     ctx.fill();
   }
 }
 
-function drawBubbles() {
-  bubbles.forEach(b => {
-    b.y -= b.spd;
-    if (b.y < cy - R) b.y = cy + R;
+/* ---- Circuit side: grid + signals ---- */
+function drawCircuitGrid(cStart) {
+  gridRows.forEach((row, ri) => {
+    const y = row.y;
+    // horizontal backbone
     ctx.beginPath();
-    ctx.arc(cx + b.x, b.y, b.r, 0, Math.PI * 2);
-    ctx.strokeStyle = `rgba(90,170,180,${b.alpha})`;
-    ctx.lineWidth = 0.6;
-    ctx.stroke();
-  });
-}
-
-function drawCircuits() {
-  circuits.forEach(c => {
-    const pulse = Math.sin(t * c.speed + c.phase) * 0.5 + 0.5;
-    const alpha = 0.18 + pulse * 0.38;
-    ctx.strokeStyle = `rgba(190,145,80,${alpha})`;
+    ctx.moveTo(cStart, y);
+    ctx.lineTo(W, y);
+    ctx.strokeStyle = 'rgba(185,125,22,0.16)';
     ctx.lineWidth = 0.8;
+    ctx.stroke();
+
+    row.nodes.forEach((nd, ni) => {
+      const nx2 = nd.xFrac * W;
+      // vertical leg to next row
+      if (ri < gridRows.length - 1) {
+        ctx.beginPath();
+        ctx.moveTo(nx2, y);
+        ctx.lineTo(nx2, y + row.rowH);
+        ctx.strokeStyle = 'rgba(185,125,22,0.08)';
+        ctx.lineWidth = 0.6;
+        ctx.stroke();
+      }
+      // node dot
+      const p = Math.sin(t * 0.022 + nd.pulse) * 0.5 + 0.5;
+      if (p > 0.35) {
+        ctx.beginPath();
+        ctx.arc(nx2, y, 1.6, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(215,160,35,${0.28 + p * 0.45})`;
+        ctx.fill();
+      }
+    });
+  });
+
+  // Signal pulses
+  signals.forEach(sig => {
+    sig.progress += sig.spd;
+    if (sig.progress > 1) sig.progress = 0;
+    const row = gridRows[sig.row % gridRows.length];
+    if (!row) return;
+    const sx = cStart + sig.progress * (W - cStart) * 0.92;
+    const sg = ctx.createRadialGradient(sx, row.y, 0, sx, row.y, 12);
+    sg.addColorStop(0, 'rgba(255,215,75,0.95)');
+    sg.addColorStop(0.4, 'rgba(225,160,28,0.4)');
+    sg.addColorStop(1, 'rgba(180,100,0,0)');
+    ctx.fillStyle = sg;
     ctx.beginPath();
-    const sx = cx + c.sx, sy = cy + c.sy;
-    const ex = sx + c.len * c.dir;
-    ctx.moveTo(sx, sy);
-    ctx.lineTo(ex, sy);
-    if (c.hasElbow) {
-      const ey = sy + c.elbowLen * c.elbowDir;
-      ctx.lineTo(ex, ey);
-      ctx.stroke();
+    ctx.arc(sx, row.y, 12, 0, Math.PI * 2);
+    ctx.fill();
+  });
+}
+
+/* ---- Particles ---- */
+function drawParticles(wEnd, cStart) {
+  // Circuit-side connection lines (drawn first, under particles)
+  const circ = [];
+  particles.forEach(p => { if (p.x > cStart) circ.push(p); });
+  for (let i = 0; i < circ.length; i++) {
+    for (let j = i + 1; j < circ.length; j++) {
+      const dx = circ[j].x - circ[i].x;
+      const dy = circ[j].y - circ[i].y;
+      if (dx * dx + dy * dy > 2500) continue; // 50px²
+      const dist = Math.sqrt(dx * dx + dy * dy);
       ctx.beginPath();
-      ctx.arc(ex, ey, 2.2, 0, Math.PI * 2);
-      ctx.fillStyle = `rgba(190,145,80,${alpha})`;
+      ctx.moveTo(circ[i].x, circ[i].y);
+      ctx.lineTo(circ[j].x, circ[j].y);
+      ctx.strokeStyle = `rgba(215,150,22,${0.14 * (1 - dist / 50)})`;
+      ctx.lineWidth = 0.5;
+      ctx.stroke();
+    }
+  }
+
+  particles.forEach(p => {
+    p.x += p.spd;
+    if (p.x > W + 15) { p.x = -8; p.y = Math.random() * H; p.trail = []; }
+
+    const prog = p.x / W;
+
+    // Lateral drift — waves only on water side, dies off in transition
+    const waveMult = prog < wEnd / W
+      ? 1
+      : prog < cStart / W
+        ? 1 - (p.x - wEnd) / (cStart - wEnd)
+        : 0;
+    const waveY = Math.sin(p.x * 0.018 + t * 0.016 + p.phase) * 10 * waveMult;
+    p.y += p.vy * waveMult * 0.25;
+    p.y = Math.max(1, Math.min(H - 1, p.y));
+    const drawY = p.y + waveY;
+
+    // Color: aqua → amber
+    let r, g, b;
+    if (p.x < wEnd) {
+      r = 22; g = 180; b = 220;
+    } else if (p.x < cStart) {
+      const mp = (p.x - wEnd) / (cStart - wEnd);
+      r = Math.round(lerp(22, 230, mp));
+      g = Math.round(lerp(180, 148, mp));
+      b = Math.round(lerp(220, 18, mp));
+    } else {
+      r = 230; g = 150; b = 20;
+    }
+
+    // Trail on water side
+    if (p.x < wEnd * 0.88) {
+      p.trail.push({ x: p.x, y: drawY });
+      if (p.trail.length > 10) p.trail.shift();
+      if (p.trail.length > 2) {
+        ctx.beginPath();
+        ctx.moveTo(p.trail[0].x, p.trail[0].y);
+        p.trail.forEach(pt => ctx.lineTo(pt.x, pt.y));
+        ctx.strokeStyle = 'rgba(28,175,215,0.13)';
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+      }
+    } else {
+      p.trail = [];
+    }
+
+    // Shape: circle (water) → square (circuit)
+    const sq = p.x > cStart ? 1 : p.x > wEnd ? (p.x - wEnd) / (cStart - wEnd) : 0;
+    if (sq < 0.5) {
+      ctx.beginPath();
+      ctx.arc(p.x, drawY, p.size * (1 - sq * 0.3), 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(${r},${g},${b},${p.alpha})`;
       ctx.fill();
     } else {
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.arc(ex, sy, 2, 0, Math.PI * 2);
-      ctx.fillStyle = `rgba(210,130,60,${alpha})`;
-      ctx.fill();
-    }
-
-    // Traveling signal pulse along horizontal segment (warm flash)
-    const sigPhase = ((t * c.speed * 1.8 + c.phase) % (Math.PI * 2)) / (Math.PI * 2);
-    const sigX = sx + (ex - sx) * sigPhase;
-    const sigAlpha = Math.sin(sigPhase * Math.PI) * 0.9;
-    if (sigAlpha > 0.1) {
-      ctx.beginPath();
-      ctx.arc(sigX, sy, 2.8, 0, Math.PI * 2);
-      const sigGrad = ctx.createRadialGradient(sigX, sy, 0, sigX, sy, 5);
-      sigGrad.addColorStop(0, `rgba(255,230,160,${sigAlpha})`);
-      sigGrad.addColorStop(1, 'rgba(190,145,80,0)');
-      ctx.fillStyle = sigGrad;
-      ctx.fill();
+      const s = p.size * (0.85 + sq * 0.3);
+      ctx.fillStyle = `rgba(${r},${g},${b},${p.alpha})`;
+      ctx.fillRect(p.x - s / 2, drawY - s / 2, s, s);
     }
   });
 }
 
-function drawDivision(splitX) {
-  const gradient = ctx.createLinearGradient(splitX - 20, 0, splitX + 20, 0);
-  gradient.addColorStop(0, 'rgba(200,151,110,0)');
-  gradient.addColorStop(0.5, 'rgba(200,151,110,0.52)');
-  gradient.addColorStop(1, 'rgba(200,151,110,0)');
-
-  ctx.beginPath();
-  for (let dy = -R; dy <= R; dy += 2) {
-    const wx = splitX + Math.sin(dy * 0.026 + t * 0.28) * 24;
-    if (dy === -R) ctx.moveTo(wx, cy - R);
-    else ctx.lineTo(wx, cy + dy);
-  }
-  ctx.strokeStyle = gradient;
-  ctx.lineWidth = 1.8;
-  ctx.stroke();
+/* ---- Transition glow ---- */
+function drawTransitionGlow(wEnd, cStart) {
+  const tg = ctx.createLinearGradient(wEnd, 0, cStart, 0);
+  tg.addColorStop(0,    'rgba(18,180,205,0)');
+  tg.addColorStop(0.25, 'rgba(35,210,185,0.055)');
+  tg.addColorStop(0.5,  'rgba(130,205,80,0.075)');
+  tg.addColorStop(0.75, 'rgba(225,165,38,0.055)');
+  tg.addColorStop(1,    'rgba(205,125,18,0)');
+  ctx.fillStyle = tg;
+  ctx.fillRect(wEnd, 0, cStart - wEnd, H);
 }
 
-/* ========================================================
-   ORBITAL NODES
-   ======================================================== */
+/* ---- Name in center ---- */
+function drawName(wEnd, cStart) {
+  const nx = (wEnd + cStart) / 2;
+  const ny = H * 0.5;
+  const fsize = Math.max(28, Math.min(W * 0.042, 60));
+
+  // Soft halo behind name
+  const halo = ctx.createRadialGradient(nx, ny - fsize * 0.3, 0, nx, ny, fsize * 2.2);
+  halo.addColorStop(0, 'rgba(5,10,18,0.55)');
+  halo.addColorStop(1, 'rgba(5,10,18,0)');
+  ctx.fillStyle = halo;
+  ctx.fillRect(nx - fsize * 2.5, ny - fsize * 1.6, fsize * 5, fsize * 3.2);
+
+  // TAYFUN right-aligned to center, Evcil left-aligned from center
+  ctx.textAlign = 'right';
+  ctx.font = `600 ${fsize}px 'Cormorant Garamond', serif`;
+  ctx.fillStyle = 'rgba(255,255,255,0.96)';
+  ctx.fillText('TAYFUN', nx - fsize * 0.08, ny - fsize * 0.04);
+
+  ctx.textAlign = 'left';
+  ctx.font = `300 italic ${fsize * 1.08}px 'Cormorant Garamond', serif`;
+  ctx.fillStyle = 'rgba(220,185,100,0.95)';
+  ctx.fillText(' Evcil', nx - fsize * 0.08, ny - fsize * 0.04);
+
+  // Subtitle centered
+  ctx.textAlign = 'center';
+  ctx.font = `400 ${Math.max(9, fsize * 0.22)}px 'Space Mono', monospace`;
+  ctx.fillStyle = 'rgba(255,255,255,0.32)';
+  ctx.fillText('WATER  ·  CHEMISTRY  ·  DIGITAL', nx, ny + fsize * 0.65);
+}
+
+/* ---- Node positions (fixed, with gentle float) ---- */
 function updateNodes() {
-  NODES.forEach(n => {
-    n.angle += n.speed;
-    const orbitRadius = R * n.orbitR;
-    const nx = cx + Math.cos(n.angle) * orbitRadius;
-    const ny = cy + Math.sin(n.angle) * orbitRadius;
-    n.el.style.left = nx + 'px';
-    n.el.style.top  = ny + 'px';
-
-    // Flip label to left for nodes on the left hemisphere
-    const isLeft = Math.cos(n.angle) < -0.2;
-    n.el.classList.toggle('flip', isLeft);
-
-    // Keep nodes visible (don't go off screen)
-    n.el.style.opacity = (nx > 20 && nx < W - 20 && ny > 20 && ny < H - 20) ? '1' : '0';
+  NODES.forEach((n, i) => {
+    const px = n.nx * W;
+    const py = n.ny * H + Math.sin(t * 0.008 + i * 1.4) * 4;
+    n.el.style.left = px + 'px';
+    n.el.style.top  = py + 'px';
+    n.el.style.opacity = '1';
   });
-}
-
-/* ========================================================
-   RENDER LOOP
-   ======================================================== */
-function render() {
-  t++;
-  drawBackground();
-  drawSphere();
-  updateNodes();
-  requestAnimationFrame(render);
 }
 
 /* ========================================================
    MOUSE TRACKING
    ======================================================== */
 document.addEventListener('mousemove', e => {
-  mouseNX += (e.clientX / W - mouseNX) * 0.04;
+  mouseNX += (e.clientX / W - mouseNX) * 0.035;
 });
 
 /* ========================================================
-   INIT
+   RESIZE
    ======================================================== */
+function resize() {
+  W = canvas.width  = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+  buildGrid();
+  if (particles.length === 0) {
+    for (let i = 0; i < NUM_PARTICLES; i++) particles.push(mkParticle(true));
+  }
+}
 window.addEventListener('resize', resize, { passive: true });
 resize();
+
+/* ========================================================
+   RENDER LOOP
+   ======================================================== */
+function render() {
+  t++;
+  // Transition zone shifts gently with mouse
+  const wEnd   = (BASE_WATER_END    + (mouseNX - 0.5) * 0.10) * W;
+  const cStart = (BASE_CIRCUIT_START + (mouseNX - 0.5) * 0.10) * W;
+
+  drawBackground();
+  drawWaterAmbient(wEnd);
+  drawCircuitGrid(cStart);
+  drawParticles(wEnd, cStart);
+  drawTransitionGlow(wEnd, cStart);
+  drawName(wEnd, cStart);
+  updateNodes();
+
+  requestAnimationFrame(render);
+}
 render();
 
 })();
